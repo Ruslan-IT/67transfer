@@ -12,7 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Production sits behind Nginx/Apache TLS termination. Without this,
+        // request()->secure() and generated https URLs (Livewire upload preview)
+        // disagree with the browser and Filament uploads hang after the green check.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

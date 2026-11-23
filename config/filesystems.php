@@ -41,7 +41,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Root-relative by default so admin/public media URLs follow the
+            // browser host instead of a mismatched APP_URL on production.
+            'url' => rtrim(env('FILESYSTEM_PUBLIC_URL', '/storage'), '/'),
             'visibility' => 'public',
             'throw' => false,
             'report' => false,
@@ -82,6 +84,10 @@ return [
 
     'links' => [
         public_path('storage') => storage_path('app/public'),
+        // Shared hosting: document root is often a real public_html directory
+        // (not a symlink to public/). Without this second link, /storage/* 404s
+        // even when public/storage exists.
+        base_path('public_html/storage') => storage_path('app/public'),
         base_path('public_html') => base_path('public'),
     ],
 

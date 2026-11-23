@@ -2,8 +2,6 @@
 
 namespace App\Support;
 
-use Illuminate\Support\Facades\Storage;
-
 class Media
 {
     public static function url(?string $path): ?string
@@ -16,13 +14,19 @@ class Media
             return $path;
         }
 
-        $path = ltrim($path, '/');
+        $path = ltrim(str_replace('\\', '/', $path), '/');
 
         if (str_starts_with($path, 'images/')) {
             return asset($path);
         }
 
-        return Storage::disk('public')->url($path);
+        // Root-relative URL: works even when APP_URL on production is wrong/stale.
+        // Filament/Storage still use the public disk `url` prefix from config.
+        if (str_starts_with($path, 'storage/')) {
+            return '/'.$path;
+        }
+
+        return '/storage/'.$path;
     }
 
     public static function isManagedPath(?string $path): bool

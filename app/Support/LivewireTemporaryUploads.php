@@ -58,9 +58,14 @@ class LivewireTemporaryUploads
     protected static function finishUpload(object $component, mixed $name, mixed $tmpPath, bool $isMultiple, bool $append): void
     {
         if (FileUploadConfiguration::shouldCleanupOldUploads() && method_exists($component, 'cleanupOldUploads')) {
-            \Closure::bind(function (): void {
-                $this->cleanupOldUploads();
-            }, $component, $component)();
+            // Cleanup must never break a successful upload (permissions / missing tmp dir on prod).
+            try {
+                \Closure::bind(function (): void {
+                    $this->cleanupOldUploads();
+                }, $component, $component)();
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
 
         $tmpPath = collect((array) $tmpPath)->map(function ($signedPath) {
