@@ -98,7 +98,7 @@ class HomeThreeTest extends TestCase
         $this->assertStringContainsString('data-h3-nav-mobile', $html);
         $this->assertStringContainsString('id="how"', $html);
         $this->assertStringContainsString('href="#how"', $html);
-        $this->assertStringContainsString('href="'.route('information').'"', $html);
+        $this->assertStringContainsString('href="#about"', $html);
         $this->assertStringContainsString('href="'.route('contacts').'"', $html);
 
         foreach (['Как это работает', 'О сервисе', 'Вопросы'] as $label) {

@@ -20,7 +20,7 @@
 @section('header_nav')
     <nav class="h3-nav" aria-label="Разделы страницы">
         <a class="h3-nav__link" href="#how">Как это работает</a>
-        <a class="h3-nav__link" href="{{ route('information') }}">О сервисе</a>
+        <a class="h3-nav__link" href="#about">О сервисе</a>
         <a class="h3-nav__link" href="{{ route('contacts') }}">Вопросы</a>
     </nav>
     <details class="h3-nav-mobile" data-h3-nav-mobile>
@@ -31,7 +31,7 @@
         </summary>
         <nav class="h3-nav-mobile__panel" aria-label="Разделы страницы">
             <a href="#how">Как это работает</a>
-            <a href="{{ route('information') }}">О сервисе</a>
+            <a href="#about">О сервисе</a>
             <a href="{{ route('contacts') }}">Вопросы</a>
         </nav>
     </details>
