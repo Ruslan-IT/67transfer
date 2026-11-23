@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Destination;
 use App\Models\Enquiry;
 use App\Models\Page;
+use App\Support\CookieConsent;
 use App\Support\HomeBlocks;
 use App\Support\SiteEnquiry;
 use Carbon\Carbon;
@@ -164,11 +165,21 @@ class SiteController extends Controller
         $mailSent = true;
 
         if (! $stored['duplicate']) {
-            $mailSent = $this->sendSiteMail(
-                'Новая заявка на трансфер',
-                $this->enquiryBody($validated),
-                $this->replyAddress($validated),
-            );
+            try {
+                $mailSent = $this->sendSiteMail(
+                    'Новая заявка на трансфер',
+                    $this->enquiryBody($validated),
+                    $this->replyAddress($validated),
+                );
+            } catch (\Throwable $exception) {
+                $mailSent = false;
+                logger()->error('Transfer enquiry mail prepare failed', [
+                    'enquiry_id' => $stored['enquiry']->id,
+                    'exception' => $exception::class,
+                    'message' => $exception->getMessage(),
+                ]);
+                report($exception);
+            }
         }
 
         logger()->info('Transfer enquiry stored', [
@@ -339,11 +350,23 @@ class SiteController extends Controller
             logger()->info('Transfer enquiry mail start', [
                 'enquiry_id' => $enquiryId,
             ]);
-            $mailQueued = $this->sendSiteMail(
-                'Новая заявка на трансфер',
-                $this->enquiryBody($validated),
-                $this->replyAddress($validated),
-            );
+
+            try {
+                $mailQueued = $this->sendSiteMail(
+                    'Новая заявка на трансфер',
+                    $this->enquiryBody($validated),
+                    $this->replyAddress($validated),
+                );
+            } catch (\Throwable $exception) {
+                $mailQueued = false;
+                logger()->error('Transfer enquiry mail prepare failed', [
+                    'enquiry_id' => $enquiryId,
+                    'exception' => $exception::class,
+                    'message' => $exception->getMessage(),
+                ]);
+                report($exception);
+            }
+
             logger()->info('Transfer enquiry mail queued', [
                 'enquiry_id' => $enquiryId,
                 'mail_queued' => $mailQueued,
@@ -1226,17 +1249,23 @@ class SiteController extends Controller
      */
     private function sendSiteMail(string $subject, string $body, ?string $replyTo = null): bool
     {
-        $to = config('mail.to.address');
+        $to = $this->siteMailRecipient();
 
-        if (! is_string($to) || trim($to) === '') {
-            logger()->warning('Site mail skipped: MAIL_TO_ADDRESS is empty');
+        if ($to === null) {
+            logger()->warning('Site mail skipped: no valid recipient', [
+                'has_mail_to' => filled(config('mail.to.address')),
+                'has_operator_email' => filled(app(CookieConsent::class)->operator()['email'] ?? null),
+                'has_mail_from' => filled(config('mail.from.address')),
+            ]);
 
             return false;
         }
 
         defer(function () use ($to, $subject, $body, $replyTo): void {
             try {
-                logger()->info('Site mail send attempt');
+                logger()->info('Site mail send attempt', [
+                    'to_host' => substr(strrchr($to, '@') ?: '', 1) ?: null,
+                ]);
                 Mail::raw($body, function ($mail) use ($to, $subject, $replyTo): void {
                     $mail->to($to)->subject($subject);
 
@@ -1248,12 +1277,52 @@ class SiteController extends Controller
             } catch (\Throwable $exception) {
                 logger()->error('Site mail send failed', [
                     'exception' => $exception::class,
+                    'message' => $exception->getMessage(),
+                    'to_host' => substr(strrchr($to, '@') ?: '', 1) ?: null,
                 ]);
                 report($exception);
             }
         });
 
         return true;
+    }
+
+    /**
+     * Получатель уведомлений сайта.
+     *
+     * Порядок: MAIL_TO_ADDRESS → email оператора из админки → MAIL_FROM_ADDRESS.
+     * SMTP-настройки при этом не меняются: нужен только валидный адрес доставки.
+     */
+    private function siteMailRecipient(): ?string
+    {
+        $candidates = [
+            config('mail.to.address'),
+            app(CookieConsent::class)->operator()['email'] ?? null,
+            $this->contactsPageEmail(),
+            config('mail.from.address'),
+        ];
+
+        foreach ($candidates as $candidate) {
+            if (! is_string($candidate)) {
+                continue;
+            }
+
+            $email = trim($candidate);
+
+            if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                return $email;
+            }
+        }
+
+        return null;
+    }
+
+    private function contactsPageEmail(): ?string
+    {
+        $page = Page::query()->where('slug', 'contacts')->where('is_published', true)->first();
+        $email = $page?->text('email');
+
+        return is_string($email) ? $email : null;
     }
 
     private function transferAcceptedMessage(bool $mailQueuedOrSent): string

@@ -421,7 +421,10 @@ class TransferEnquiryTest extends TestCase
 
     public function test_request_store_keeps_enquiry_when_mail_recipient_is_missing(): void
     {
-        config(['mail.to.address' => null]);
+        config([
+            'mail.to.address' => null,
+            'mail.from.address' => null,
+        ]);
 
         $outbound = now()->addDays(15)->toDateString();
         $return = now()->addDays(21)->toDateString();
@@ -433,7 +436,11 @@ class TransferEnquiryTest extends TestCase
             'messenger' => 'WhatsApp',
             'flight_number' => 'SU200',
         ])->assertRedirect(route('transfer.request'))
-            ->assertSessionHas('status_mail_sent', false);
+            ->assertSessionHas('status_mail_sent', false)
+            ->assertSessionHas(
+                'status',
+                'Заявка принята, но уведомление на электронную почту отправить не удалось. Мы получили вашу заявку и свяжемся с вами.'
+            );
 
         $this->assertDatabaseHas('enquiries', [
             'name' => 'Пётр',
@@ -441,6 +448,41 @@ class TransferEnquiryTest extends TestCase
             'messenger' => 'WhatsApp',
         ]);
         $this->assertCount(0, $this->messages());
+    }
+
+    public function test_request_store_falls_back_to_mail_from_when_mail_to_missing(): void
+    {
+        config([
+            'mail.to.address' => null,
+            'mail.from.address' => 'ops@example.com',
+        ]);
+
+        $outbound = now()->addDays(16)->toDateString();
+        $return = now()->addDays(22)->toDateString();
+        $this->postJson(route('transfer.continue'), $this->tripPayload($outbound, $return))->assertOk();
+
+        $this->post(route('transfer.request.store'), [
+            'name' => 'Анна',
+            'phone' => '+34 600 777 111',
+            'messenger' => 'Telegram',
+            'flight_number' => 'VY500',
+        ])->assertRedirect(route('transfer.request'))
+            ->assertSessionHas('status_mail_sent', true)
+            ->assertSessionHas(
+                'status',
+                'Заявка успешно отправлена. Мы свяжемся с вами в ближайшее время.'
+            );
+
+        $this->assertDatabaseHas('enquiries', [
+            'name' => 'Анна',
+            'phone' => '+34 600 777 111',
+        ]);
+        $this->assertCount(1, $this->messages());
+        $recipients = array_map(
+            static fn ($address): string => $address->getAddress(),
+            $this->messages()->last()->getOriginalMessage()->getTo(),
+        );
+        $this->assertSame(['ops@example.com'], $recipients);
     }
 
     public function test_request_store_honeypot_does_not_claim_success_or_save(): void
