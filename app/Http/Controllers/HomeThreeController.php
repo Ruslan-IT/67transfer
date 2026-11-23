@@ -16,15 +16,13 @@ class HomeThreeController extends Controller
 
         $draft = session('transfer.draft');
 
-        return response()
-            ->view('pages.home-3', [
-                'page' => $page,
-                'destinations' => Destination::query()->published()->ordered()->get(),
-                'title' => $page->seoTitle(),
-                'description' => $page->seoDescription(),
-                'keywords' => $page->seoKeywords(),
-                'draft' => is_array($draft) ? $draft : null,
-            ])
-            ->header('X-Robots-Tag', 'noindex, nofollow');
+        return response()->view('pages.home-3', [
+            'page' => $page,
+            'destinations' => Destination::query()->published()->ordered()->get(),
+            'title' => $page->seoTitle(),
+            'description' => $page->seoDescription(),
+            'keywords' => $page->seoKeywords(),
+            'draft' => is_array($draft) ? $draft : null,
+        ]);
     }
 }

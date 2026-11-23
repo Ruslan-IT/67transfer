@@ -114,6 +114,24 @@ class LegalInformation extends Page
                         TextInput::make('consent_meta_title')->label('SEO Title')->maxLength(255),
                         Textarea::make('consent_meta_description')->label('SEO Description')->rows(3)->maxLength(500),
                     ]),
+                Section::make('Пользовательское соглашение')
+                    ->description('Публичный адрес: /user-agreement.')
+                    ->schema([
+                        TextInput::make('user_agreement_title')->label('Заголовок')->required()->maxLength(255),
+                        Toggle::make('user_agreement_published')->label('Опубликовано'),
+                        RichEditor::make('user_agreement_body')->label('Текст')->required()->columnSpanFull(),
+                        TextInput::make('user_agreement_meta_title')->label('SEO Title')->maxLength(255),
+                        Textarea::make('user_agreement_meta_description')->label('SEO Description')->rows(3)->maxLength(500),
+                    ]),
+                Section::make('Правила приёма и передачи заявок')
+                    ->description('Публичный адрес: /application-rules.')
+                    ->schema([
+                        TextInput::make('application_rules_title')->label('Заголовок')->required()->maxLength(255),
+                        Toggle::make('application_rules_published')->label('Опубликовано'),
+                        RichEditor::make('application_rules_body')->label('Текст')->required()->columnSpanFull(),
+                        TextInput::make('application_rules_meta_title')->label('SEO Title')->maxLength(255),
+                        Textarea::make('application_rules_meta_description')->label('SEO Description')->rows(3)->maxLength(500),
+                    ]),
                 Section::make('Cookie')
                     ->schema([
                         Textarea::make('banner')->label('Текст баннера')->required()->rows(4)->columnSpanFull(),
@@ -185,6 +203,22 @@ class LegalInformation extends Page
                 'meta_title' => $state['consent_meta_title'] ?? null,
                 'meta_description' => $state['consent_meta_description'] ?? null,
             ]);
+            $this->document(LegalDocuments::USER_AGREEMENT)->saveRevision([
+                'title' => (string) $state['user_agreement_title'],
+                'slug' => 'user-agreement',
+                'body' => (string) $state['user_agreement_body'],
+                'is_published' => (bool) ($state['user_agreement_published'] ?? false),
+                'meta_title' => $state['user_agreement_meta_title'] ?? null,
+                'meta_description' => $state['user_agreement_meta_description'] ?? null,
+            ]);
+            $this->document(LegalDocuments::APPLICATION_RULES)->saveRevision([
+                'title' => (string) $state['application_rules_title'],
+                'slug' => 'application-rules',
+                'body' => (string) $state['application_rules_body'],
+                'is_published' => (bool) ($state['application_rules_published'] ?? false),
+                'meta_title' => $state['application_rules_meta_title'] ?? null,
+                'meta_description' => $state['application_rules_meta_description'] ?? null,
+            ]);
             app(CookieConsent::class)->save($state);
         } catch (QueryException) {
             Notification::make()
@@ -212,6 +246,8 @@ class LegalInformation extends Page
         LegalDocument::ensureDefaults();
         $privacy = $this->document(LegalDocuments::PRIVACY);
         $consent = $this->document(LegalDocuments::CONSENT);
+        $userAgreement = $this->document(LegalDocuments::USER_AGREEMENT);
+        $applicationRules = $this->document(LegalDocuments::APPLICATION_RULES);
         $settings = app(CookieConsent::class)->formState();
 
         return array_merge($settings, [
@@ -225,6 +261,16 @@ class LegalInformation extends Page
             'consent_published' => $consent->is_published,
             'consent_meta_title' => $consent->meta_title,
             'consent_meta_description' => $consent->meta_description,
+            'user_agreement_title' => $userAgreement->title,
+            'user_agreement_body' => $userAgreement->body,
+            'user_agreement_published' => $userAgreement->is_published,
+            'user_agreement_meta_title' => $userAgreement->meta_title,
+            'user_agreement_meta_description' => $userAgreement->meta_description,
+            'application_rules_title' => $applicationRules->title,
+            'application_rules_body' => $applicationRules->body,
+            'application_rules_published' => $applicationRules->is_published,
+            'application_rules_meta_title' => $applicationRules->meta_title,
+            'application_rules_meta_description' => $applicationRules->meta_description,
             'analytics_service' => 'yandex',
         ]);
     }

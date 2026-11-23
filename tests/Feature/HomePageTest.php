@@ -24,7 +24,7 @@ class HomePageTest extends TestCase
 
     public function test_home_has_brief_sections_and_keeps_the_working_form(): void
     {
-        $html = $this->get('/')->assertOk()->getContent();
+        $html = $this->get('/home-classic')->assertOk()->getContent();
 
         $this->assertStringContainsString('css/home.css', $html);
         $this->assertStringContainsString('css/home-footer.css', $html);
@@ -54,6 +54,8 @@ class HomePageTest extends TestCase
         $this->assertFileExists(public_path('images/brand/transfer-i-tochka_compact_white.svg'));
         $this->assertStringContainsString(route('legal.privacy'), $html);
         $this->assertStringContainsString(route('legal.consent'), $html);
+        $this->assertStringContainsString(route('legal.user-agreement'), $html);
+        $this->assertStringContainsString(route('legal.application-rules'), $html);
         $this->assertStringContainsString('data-cookie-open', $html);
 
         $this->assertStringNotContainsString('Для визуализации', $html);
@@ -63,16 +65,42 @@ class HomePageTest extends TestCase
         $this->assertStringNotContainsString('[Email]', $html);
     }
 
-    public function test_home_two_and_home_three_do_not_load_home_blocks(): void
+    public function test_home_two_does_not_load_home_blocks(): void
     {
-        foreach (['/home-2', '/home-3'] as $url) {
-            $html = $this->get($url)->assertOk()->getContent();
+        $html = $this->get('/home-2')->assertOk()->getContent();
 
-            $this->assertStringNotContainsString('css/home.css', $html);
-            $this->assertStringNotContainsString('class="home-page"', $html);
-            $this->assertStringContainsString('home-footer', $html);
-            $this->assertStringContainsString('css/home-footer.css', $html);
-            $this->assertStringNotContainsString('class="footer"', $html);
-        }
+        $this->assertStringNotContainsString('css/home.css', $html);
+        $this->assertStringNotContainsString('class="home-page"', $html);
+        $this->assertStringNotContainsString('class="home-process"', $html);
+        $this->assertStringContainsString('home-footer', $html);
+        $this->assertStringContainsString('css/home-footer.css', $html);
+        $this->assertStringNotContainsString('class="footer"', $html);
+    }
+
+    public function test_home_three_loads_home_blocks_after_the_flight_scene(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('css/home.css', $html);
+        $this->assertStringNotContainsString('class="home-page"', $html);
+        $this->assertStringContainsString('class="h3-home-blocks"', $html);
+        $this->assertStringContainsString('class="home-process"', $html);
+        $this->assertStringContainsString('id="how"', $html);
+        $this->assertStringContainsString('class="home-about"', $html);
+        $this->assertStringContainsString('class="home-faq"', $html);
+        $this->assertStringContainsString('class="home-cta"', $html);
+        $this->assertStringContainsString('id="request"', $html);
+        $this->assertStringContainsString('href="#request"', $html);
+        $this->assertStringContainsString('От заявки до поездки', $html);
+        $this->assertStringContainsString('Начнём с вашего маршрута', $html);
+        $this->assertStringContainsString('home-footer', $html);
+        $this->assertStringContainsString('css/home-footer.css', $html);
+        $this->assertStringNotContainsString('class="footer"', $html);
+
+        $flightPos = strpos($html, 'data-h3-flight');
+        $blocksPos = strpos($html, 'class="h3-home-blocks"');
+        $this->assertNotFalse($flightPos);
+        $this->assertNotFalse($blocksPos);
+        $this->assertLessThan($blocksPos, $flightPos);
     }
 }

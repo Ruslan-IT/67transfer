@@ -48,8 +48,29 @@
         document.documentElement.style.setProperty("--h3-header-h", headerHeight + "px");
     };
 
+    const orderSection = pick("[data-h3-order]");
+
+    const syncHeaderSolid = () => {
+        if (!header || !orderSection) {
+            return;
+        }
+
+        // Включаем фон, когда блок заявки (#request) доходит до хедера
+        // (запас учитывает scroll-padding у якорных переходов).
+        const headerBottom = header.getBoundingClientRect().bottom;
+        header.classList.toggle(
+            "is-solid",
+            orderSection.getBoundingClientRect().top <= headerBottom + 48,
+        );
+    };
+
     fitPorthole();
-    window.addEventListener("resize", fitPorthole);
+    syncHeaderSolid();
+    window.addEventListener("scroll", syncHeaderSolid, { passive: true });
+    window.addEventListener("resize", () => {
+        fitPorthole();
+        syncHeaderSolid();
+    });
 
     const sectionsMenu = document.querySelector("[data-h3-nav-mobile]");
 
@@ -72,14 +93,29 @@
 
     gsap.registerPlugin(ScrollTrigger);
 
+    if (header && orderSection) {
+        ScrollTrigger.create({
+            trigger: orderSection,
+            start: () => `top ${header.offsetHeight + 48}px`,
+            end: "max",
+            invalidateOnRefresh: true,
+            onToggle: (self) => {
+                header.classList.toggle("is-solid", self.isActive);
+            },
+            onRefresh: (self) => {
+                header.classList.toggle("is-solid", self.isActive);
+            },
+        });
+    }
+
     const lite = Boolean(navigator.connection?.saveData)
         || ((navigator.hardwareConcurrency || 8) <= 4 && (navigator.deviceMemory || 8) <= 4);
 
-    root.classList.add("is-animated");
+    root.classList.add("is-animated", "is-at-start");
     root.classList.toggle("is-lite", lite);
 
     const runway = pick("[data-h3-runway]");
-    const order = pick("[data-h3-order]");
+    const order = orderSection;
     const cabin = cabinBox;
     const sky = pick("[data-h3-sky]");
     const bandNear = pick("[data-h3-band-near]");
@@ -91,7 +127,14 @@
     const shade = pick("[data-h3-shade]");
     const shadeSheet = shade.querySelector(".h3-cabin__shade-sheet");
     const shadeLit = pick("[data-h3-shade-lit]");
-    const scrub = lite ? true : 0.8;
+    const leftCopy = pick("[data-h3-left]");
+    const rightCopy = pick("[data-h3-right]");
+    const hint = pick("[data-h3-hint]");
+    const glow = pick("[data-h3-glow]");
+    const vignette = pick("[data-h3-vignette]");
+    const haze = pick("[data-h3-haze]");
+    const cloudwall = pick("[data-h3-cloudwall]");
+    const scrub = true;
     const halfWidth = () => window.innerWidth * 0.5;
 
     // Home 2 porthole timing, compressed into the first part of the longer runway.
@@ -109,9 +152,22 @@
         { x: -12, y: -64, scale: 1.9, fade: 0.72 },
     ];
 
+    // Closed shade — same as CSS first paint, so JS start does not flash a different state.
     gsap.set(shade, { y: 0, yPercent: 0 });
     gsap.set(shadeSheet, { scaleY: 1 });
     gsap.set(shadeLit, { opacity: 0 });
+
+    // First-frame values only. Mid-timeline fromTo must NOT immediateRender these, or the
+    // first reverse through the near-start zone re-applies stale "from" matrices and flickers.
+    gsap.set(sky, { yPercent: 0, scale: 1.04 });
+    gsap.set(bandNear, { yPercent: 0, scale: 1, opacity: 1 });
+    gsap.set(bandFar, { yPercent: 0, scale: 1 });
+    gsap.set([wisps, fog, deck, land, cloudwall].filter(Boolean), {
+        opacity: 0,
+        scale: 1,
+        xPercent: 0,
+        yPercent: 0,
+    });
 
     const wall = pick(".h3-cabin__wall img");
     const wallReady = wall.complete ? Promise.resolve() : wall.decode().catch(() => {});
@@ -124,32 +180,48 @@
     });
 
     const scene = gsap.timeline({
-        defaults: { ease: "none" },
+        // immediateRender:false is required for scrubbed fromTo — otherwise "from" values of
+        // later tweens are painted at load and glitch on the first reverse near progress 0.
+        defaults: { ease: "none", force3D: false, immediateRender: false },
         scrollTrigger: {
             trigger: root,
             start: "top top",
             end: () => "+=" + runway.offsetHeight,
             scrub,
             invalidateOnRefresh: true,
+            onUpdate: (self) => {
+                root.classList.toggle("is-at-start", self.progress === 0);
+
+                if (self.progress > 0) {
+                    return;
+                }
+
+                // Drop identity matrices GSAP may leave on the cabin after reverse.
+                if (cabin.style.transform) {
+                    gsap.set([cabin, glow].filter(Boolean), {
+                        clearProps: "transform,translate,rotate,scale",
+                    });
+                }
+            },
         },
     });
 
     scene
         .to(cabin, { scale: () => 6.5 / fit, xPercent: -2, duration: at(0.72) }, 0)
-        .to("[data-h3-left]", { x: () => -halfWidth(), scale: 1.6, autoAlpha: 0, duration: at(0.34) }, 0)
-        .to("[data-h3-right]", { x: () => halfWidth(), scale: 1.6, autoAlpha: 0, duration: at(0.34) }, 0)
-        .to("[data-h3-hint]", { autoAlpha: 0, duration: at(0.1) }, 0)
-        .to("[data-h3-vignette]", { opacity: 0, duration: at(0.42) }, 0)
-        .to("[data-h3-glow]", { opacity: 0, duration: at(0.28) }, 0)
-        .to("[data-h3-haze]", { opacity: 0.6, duration: at(0.14), ease: "sine.in" }, at(0.3))
-        .to("[data-h3-haze]", { opacity: 0, duration: at(0.2), ease: "sine.out" }, at(0.44))
+        .to(leftCopy, { x: () => -halfWidth(), scale: 1.6, autoAlpha: 0, duration: at(0.34) }, 0)
+        .to(rightCopy, { x: () => halfWidth(), scale: 1.6, autoAlpha: 0, duration: at(0.34) }, 0)
+        .to(hint, { autoAlpha: 0, duration: at(0.1) }, 0)
+        .to(vignette, { opacity: 0, duration: at(0.42) }, 0)
+        .to(glow, { opacity: 0, duration: at(0.28) }, 0)
+        .to(haze, { opacity: 0.6, duration: at(0.14), ease: "sine.in" }, at(0.3))
+        .to(haze, { opacity: 0, duration: at(0.2), ease: "sine.out" }, at(0.44))
         .fromTo(sky, { yPercent: 0, scale: 1.04 }, { yPercent: -50, scale: 1.22, duration: at(1) }, 0)
         .fromTo(bandNear, { yPercent: 0, scale: 1 }, { yPercent: 38, scale: 2.4, opacity: 0.25, duration: at(1) }, 0)
-        .fromTo(bandFar, { scale: 1 }, { yPercent: 18, scale: 1.5, duration: at(1) }, 0)
+        .fromTo(bandFar, { scale: 1, yPercent: 0 }, { yPercent: 18, scale: 1.5, duration: at(1) }, 0)
         .fromTo(wisps, { opacity: 0, scale: 0.55, yPercent: 6 }, { opacity: 0.92, scale: 2.5, yPercent: -4, duration: at(0.58), ease: "power1.in" }, at(0.42))
         .to(wisps, { opacity: 0, duration: 0.03 }, 0.555)
-        .fromTo("[data-h3-cloudwall]", { opacity: 0 }, { opacity: 1, duration: at(0.24), ease: "sine.in" }, at(0.6))
-        .to("[data-h3-cloudwall]", { opacity: 0, duration: 0.08 }, 0.56)
+        .fromTo(cloudwall, { opacity: 0 }, { opacity: 1, duration: at(0.24), ease: "sine.in" }, at(0.6))
+        .to(cloudwall, { opacity: 0, duration: 0.08 }, 0.56)
         .fromTo("[data-h3-puff-a]", { xPercent: -48, scale: 0.9 }, { xPercent: -72, scale: 2.1, duration: at(0.45) }, at(0.55))
         .fromTo("[data-h3-puff-b]", { xPercent: -52, scaleX: -0.9, scaleY: 0.9 }, { xPercent: -24, scaleX: -2.4, scaleY: 2.4, duration: at(0.45) }, at(0.55))
         .fromTo("[data-h3-puff-c]", { xPercent: -50, scale: 1, yPercent: 0 }, { xPercent: -46, scale: 2.8, yPercent: 30, duration: at(0.45) }, at(0.55));
@@ -180,8 +252,9 @@
         .to("[data-h3-land-camera]", { scale: 1.12, duration: 0.17 }, 0.83)
         .fromTo("[data-h3-land-haze]", { opacity: 1, yPercent: 0 }, { opacity: 0.45, yPercent: -6, duration: 0.35 }, 0.53);
 
-    gsap.timeline({
-        defaults: { ease: "none" },
+    const orderBackdrop = pick("[data-h3-order-backdrop]");
+    const orderScene = gsap.timeline({
+        defaults: { ease: "none", force3D: false, immediateRender: false },
         scrollTrigger: {
             trigger: order,
             start: "top bottom",
@@ -195,6 +268,10 @@
         .fromTo("[data-h3-head]", { autoAlpha: 0, y: 70 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: "power2.out" }, 0.12)
         .fromTo("[data-h3-form] > .transfer-search", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45 }, 0.2)
         .fromTo("[data-h3-veil]", { opacity: 1, scale: 0.9 }, { opacity: 0, scale: 1.45, duration: 0.7, ease: "power1.in" }, 0.22);
+
+    if (orderBackdrop) {
+        orderScene.fromTo(orderBackdrop, { opacity: 0 }, { opacity: 1, duration: 0.85 }, 0.08);
+    }
 
     let refreshTimer = 0;
     let lastHeight = order.offsetHeight;

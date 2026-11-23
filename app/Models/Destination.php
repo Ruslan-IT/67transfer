@@ -23,10 +23,13 @@ class Destination extends Model
         'home',
         'home-2',
         'home-3',
+        'home-classic',
         'blog',
         'contacts',
         'privacy-policy',
         'personal-data-consent',
+        'user-agreement',
+        'application-rules',
         'transfer',
     ];
 

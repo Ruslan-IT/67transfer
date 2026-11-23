@@ -10,9 +10,37 @@ body:has(.h3-flight) .header {
     right: 0;
     left: 0;
     z-index: 60;
-    background: var(--color-header-bg);
-   border-bottom: none;
     background: transparent;
+    border-bottom: 1px solid transparent;
+}
+
+/* Полупрозрачный фон: в начале анимации выключен, у #request и ниже — включён. */
+body:has(.h3-flight) .header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--color-header-bg) 78%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+    backdrop-filter: blur(14px) saturate(1.05);
+    -webkit-backdrop-filter: blur(14px) saturate(1.05);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
+body:has(.h3-flight) .header > * {
+    position: relative;
+    z-index: 1;
+}
+
+body:has(.h3-flight) .header.is-solid::before {
+    opacity: 1;
+}
+
+body:has(.h3-flight) .header.is-solid .h3-nav__link {
+    color: var(--color-text);
+    transition: color 0.35s ease;
 }
 
 .h3-nav {
@@ -168,6 +196,7 @@ body:has(.h3-flight) .header {
     overflow: hidden;
     pointer-events: none;
     user-select: none;
+    transform-style: flat;
 }
 
 .h3-stage img {
@@ -183,6 +212,9 @@ body:has(.h3-flight) .header {
     z-index: 0;
     height: 200%;
     transform-origin: 50% 25%;
+}
+
+.h3-flight.is-animated:not(.is-at-start) .h3-sky {
     will-change: transform;
 }
 
@@ -433,6 +465,9 @@ body:has(.h3-flight) .header {
     right: calc(var(--h3-bleed) * -1);
     z-index: 3;
     transform-origin: 50% calc(50% + var(--h3-porthole-shift, 0px));
+}
+
+.h3-flight.is-animated:not(.is-at-start) .h3-cabin {
     will-change: transform;
 }
 
@@ -483,7 +518,8 @@ body:has(.h3-flight) .header {
     position: absolute;
     inset: 0;
     z-index: 1;
-    transform: translateY(-92%);
+    /* Closed until the intro lift runs — matches gsap.set so CSS→JS does not flash. */
+    transform: translateY(0);
 }
 
 .h3-cabin__shade-sheet {
@@ -493,7 +529,7 @@ body:has(.h3-flight) .header {
         radial-gradient(50% 50% at 50% 50%, rgba(255, 255, 255, 0) 0%, rgba(0, 0, 0, 0.2) 80%, rgba(0, 0, 0, 0.35) 100%),
         repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.035) 0 2px, rgba(255, 255, 255, 0.04) 2px 9px),
         #dbdbdb;
-    transform: scaleY(0.5);
+    transform: scaleY(1);
     transform-origin: 50% 100%;
 }
 
@@ -509,6 +545,21 @@ body:has(.h3-flight) .header {
 
 .h3-cabin__shade-handle--lit {
     z-index: 1;
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .h3-cabin__shade {
+        transform: translateY(-92%);
+    }
+
+    .h3-cabin__shade-sheet {
+        transform: scaleY(0.5);
+    }
+
+    .h3-cabin__shade-handle--lit {
+        opacity: 1;
+    }
 }
 
 .h3-cabin__glass {
@@ -703,6 +754,40 @@ body:has(.h3-flight) .header {
     color: #fff;
 }
 
+.h3-order__backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.h3-order__backdrop-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 58% 42%;
+}
+
+.h3-order__backdrop-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, rgba(6, 24, 44, 0.72) 0%, rgba(6, 24, 44, 0.42) 48%, rgba(6, 24, 44, 0.28) 100%),
+        linear-gradient(180deg, rgba(6, 24, 44, 0.18) 0%, rgba(6, 24, 44, 0.08) 40%, rgba(6, 24, 44, 0.45) 100%);
+}
+
+.h3-flight.is-animated .h3-order__backdrop {
+    will-change: opacity;
+}
+
+.h3-flight:not(.is-animated) .h3-order__backdrop {
+    opacity: 1;
+}
+
 .h3-flight:not(.is-animated) .h3-stage {
     position: relative;
 }
@@ -723,6 +808,8 @@ body:has(.h3-flight) .header {
 }
 
 .h3-order__inner {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: minmax(260px, 0.82fr) minmax(460px, 1.18fr);
     gap: 40px 56px;
@@ -924,6 +1011,10 @@ body:has(.h3-flight) .header {
         object-position: 46% 55%;
     }
 
+    .h3-order__backdrop-photo {
+        object-position: 62% 38%;
+    }
+
     .h3-stage__tint {
         background: linear-gradient(180deg, rgba(6, 24, 44, 0.5) 0%, rgba(6, 24, 44, 0.3) 45%, rgba(6, 24, 44, 0.4) 100%);
     }
@@ -935,4 +1026,28 @@ body:has(.h3-flight) .header {
     .h3-stage__hint-line::after {
         animation: none;
     }
+}
+
+/* Home information blocks after the flight scene. Reuses home.css without .home-page
+   so sticky-header / hero rules from the main homepage do not affect the animation. */
+.h3-home-blocks {
+    --home-ink: #213650;
+    --home-sand: #efe7dc;
+    --home-paper: #fffdfa;
+    --home-muted: #54677b;
+    --home-line: #d8dfe5;
+    --home-cta-hover: #1a2b40;
+    position: relative;
+    z-index: 2;
+    color: var(--home-ink);
+    background: var(--home-paper);
+}
+
+html[data-theme="dark"] .h3-home-blocks {
+    --home-ink: var(--color-text);
+    --home-sand: var(--color-form-bg);
+    --home-paper: var(--color-surface);
+    --home-muted: var(--color-text-secondary);
+    --home-line: var(--color-border);
+    --home-cta-hover: var(--color-button-hover);
 }

@@ -29,7 +29,7 @@
 
 <section class="section section--muted" id="legal">
     <div class="container prose">
-        <p class="eyebrow">{{ $page->text('legal_eyebrow', 'Правовая оговорка') }}</p>
+        <p class="eyebrow">{{ $page->text('legal_eyebrow', 'Правовая информация') }}</p>
         <h2>{{ $page->text('legal_heading', 'Знак ЕС: территориальная метка, а не официальная эмблема') }}</h2>
         {!! str($page->text('legal_p1'))->sanitizeHtml() !!}
         {!! str($page->text('legal_p2'))->sanitizeHtml() !!}

@@ -59,6 +59,8 @@ class SiteFooterTest extends TestCase
         $this->assertStringContainsString('images/icons/messengers/telegram.svg', $html);
         $this->assertStringContainsString(route('legal.privacy'), $html);
         $this->assertStringContainsString(route('legal.consent'), $html);
+        $this->assertStringContainsString(route('legal.user-agreement'), $html);
+        $this->assertStringContainsString(route('legal.application-rules'), $html);
         $this->assertStringContainsString('data-cookie-open', $html);
         $this->assertFileExists(public_path('images/icons/messengers/whatsapp.svg'));
         $this->assertFileExists(public_path('images/icons/messengers/telegram.svg'));
@@ -154,6 +156,8 @@ class SiteFooterTest extends TestCase
         foreach ([
             route('legal.consent'),
             route('legal.privacy'),
+            route('legal.user-agreement'),
+            route('legal.application-rules'),
             route('transfer.request'),
             route('contacts'),
             route('information'),

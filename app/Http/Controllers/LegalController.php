@@ -19,6 +19,16 @@ class LegalController extends Controller
         return $this->show(LegalDocuments::CONSENT);
     }
 
+    public function userAgreement(): View
+    {
+        return $this->show(LegalDocuments::USER_AGREEMENT);
+    }
+
+    public function applicationRules(): View
+    {
+        return $this->show(LegalDocuments::APPLICATION_RULES);
+    }
+
     private function show(string $key): View
     {
         $document = LegalDocument::published($key);

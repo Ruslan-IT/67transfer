@@ -64,7 +64,7 @@ class HomeTwoTest extends TestCase
 
     public function test_original_home_page_does_not_load_home_two_assets(): void
     {
-        $html = $this->get('/')->assertOk()->getContent();
+        $html = $this->get('/home-classic')->assertOk()->getContent();
 
         $this->assertStringNotContainsString('data-h2-flight', $html);
         $this->assertStringNotContainsString('home-2.css', $html);

@@ -28,10 +28,10 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/home-footer.css') }}?v={{ filemtime(public_path('css/home-footer.css')) }}">
-    @if (request()->routeIs('home', 'transfer.request'))
+    @if (request()->routeIs('home-classic', 'transfer.request'))
         <link rel="stylesheet" href="{{ asset('css/transfer-search.css') }}?v={{ filemtime(public_path('css/transfer-search.css')) }}">
     @endif
-    @if (request()->routeIs('home'))
+    @if (request()->routeIs('home-classic'))
         <link rel="stylesheet" href="{{ asset('css/first-screen.css') }}?v={{ filemtime(public_path('css/first-screen.css')) }}">
         <link rel="stylesheet" href="{{ asset('css/home.css') }}?v={{ filemtime(public_path('css/home.css')) }}">
     @endif
@@ -109,7 +109,7 @@
             </button>
         </div>
         <nav class="menu">
-            <a href="{{ route('home') }}#transfers" class="menu__item">
+            <a href="{{ route('home') }}#request" class="menu__item">
                 <span class="menu__number">01</span>
                 <span class="menu__text">Трансферы</span>
                 <span class="menu__arrow">↗</span>
@@ -124,19 +124,9 @@
                 <span class="menu__text">Блог</span>
                 <span class="menu__arrow">↗</span>
             </a>
-            <a href="{{ route('information') }}" class="menu__item">
-                <span class="menu__number">04</span>
-                <span class="menu__text">Информация</span>
-                <span class="menu__arrow">↗</span>
-            </a>
             <a href="{{ route('contacts') }}" class="menu__item">
-                <span class="menu__number">05</span>
+                <span class="menu__number">04</span>
                 <span class="menu__text">Контакты</span>
-                <span class="menu__arrow">↗</span>
-            </a>
-            <a href="{{ route('information') }}#legal" class="menu__item">
-                <span class="menu__number">06</span>
-                <span class="menu__text">О Европе</span>
                 <span class="menu__arrow">↗</span>
             </a>
         </nav>

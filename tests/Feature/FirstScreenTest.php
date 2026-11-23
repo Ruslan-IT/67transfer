@@ -18,7 +18,7 @@ class FirstScreenTest extends TestCase
     {
         $this->homePage();
 
-        $home = $this->get('/');
+        $home = $this->get('/home-classic');
 
         $home->assertOk();
         $home->assertSeeInOrder([
@@ -52,14 +52,14 @@ class FirstScreenTest extends TestCase
             ],
         ]);
 
-        $this->get('/')
+        $this->get('/home-classic')
             ->assertOk()
             ->assertSee('ПОЕЗДКИ БЕЗ СУЕТЫ', false)
             ->assertSee('Свой заголовок экрана', false)
             ->assertSee('Первый пункт', false)
             ->assertDontSee('Подтверждение менеджером', false);
 
-        $this->get('/')
+        $this->get('/home-classic')
             ->assertOk()
             ->assertSee('Свой заголовок экрана', false);
     }

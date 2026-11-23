@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\LegalDocument;
 use App\Models\Page;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Storage;
@@ -212,12 +213,52 @@ class SiteFooter
             'has_contacts' => $hasContacts,
             'fallback_enabled' => (bool) ($data['fallback']['enabled'] ?? true),
             'fallback_label' => $data['fallback']['label'],
-            'privacy_label' => $data['legal']['privacy_label'],
-            'consent_label' => $data['legal']['consent_label'],
+            'legal_links' => $this->publishedLegalLinks($data['legal']),
             'cookie_label' => $data['legal']['cookie_label'],
             'copyright' => str_replace('{year}', (string) date('Y'), $data['copyright']),
             'owner' => $owner,
         ];
+    }
+
+    /**
+     * @param  array{privacy_label: string, consent_label: string, user_agreement_label: string, application_rules_label: string, cookie_label: string}  $legal
+     * @return list<array{href: string, label: string}>
+     */
+    private function publishedLegalLinks(array $legal): array
+    {
+        $map = [
+            LegalDocuments::PRIVACY => [
+                'route' => 'legal.privacy',
+                'label' => $legal['privacy_label'],
+            ],
+            LegalDocuments::CONSENT => [
+                'route' => 'legal.consent',
+                'label' => $legal['consent_label'],
+            ],
+            LegalDocuments::USER_AGREEMENT => [
+                'route' => 'legal.user-agreement',
+                'label' => $legal['user_agreement_label'],
+            ],
+            LegalDocuments::APPLICATION_RULES => [
+                'route' => 'legal.application-rules',
+                'label' => $legal['application_rules_label'],
+            ],
+        ];
+
+        $links = [];
+
+        foreach ($map as $key => $item) {
+            if (! LegalDocument::published($key) instanceof LegalDocument) {
+                continue;
+            }
+
+            $links[] = [
+                'href' => route($item['route']),
+                'label' => $item['label'],
+            ];
+        }
+
+        return $links;
     }
 
     /**
@@ -250,6 +291,8 @@ class SiteFooter
             'legal' => [
                 'privacy_label' => $this->text($state['legal']['privacy_label'] ?? null, $defaults['legal']['privacy_label']),
                 'consent_label' => $this->text($state['legal']['consent_label'] ?? null, $defaults['legal']['consent_label']),
+                'user_agreement_label' => $this->text($state['legal']['user_agreement_label'] ?? null, $defaults['legal']['user_agreement_label']),
+                'application_rules_label' => $this->text($state['legal']['application_rules_label'] ?? null, $defaults['legal']['application_rules_label']),
                 'cookie_label' => $this->text($state['legal']['cookie_label'] ?? null, $defaults['legal']['cookie_label']),
             ],
             'copyright' => $this->text($state['copyright'] ?? null, $defaults['copyright']),
@@ -318,6 +361,8 @@ class SiteFooter
             'legal' => [
                 'privacy_label' => 'Политика обработки данных',
                 'consent_label' => 'Согласие на обработку данных',
+                'user_agreement_label' => 'Пользовательское соглашение',
+                'application_rules_label' => 'Правила приёма и передачи заявок',
                 'cookie_label' => 'Настройки cookie',
             ],
             'copyright' => '© {year} «ТРАНСФЕР и точка!»',

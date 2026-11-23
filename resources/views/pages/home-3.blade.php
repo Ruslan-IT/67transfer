@@ -2,7 +2,19 @@
 
 @php
     $screen = app(\App\Support\FirstScreen::class)->data();
+    $orderBackground = \App\Support\Media::url($screen['background'] ?? null);
     $media = fn (string $file) => asset('media/home-3/'.$file).'?v='.filemtime(public_path('media/home-3/'.$file));
+    $homeTailTypes = [
+        \App\Support\HomeBlockRegistry::HOW_IT_WORKS,
+        \App\Support\HomeBlockRegistry::ABOUT,
+        \App\Support\HomeBlockRegistry::FAQ,
+        \App\Support\HomeBlockRegistry::CTA,
+    ];
+    $homeTailSections = app(\App\Support\HomeBlocks::class)
+        ->visible()
+        ->filter(fn (array $section): bool => in_array($section['type'], $homeTailTypes, true))
+        ->sortBy(fn (array $section): int => (int) array_search($section['type'], $homeTailTypes, true))
+        ->values();
 @endphp
 
 @section('header_nav')
@@ -29,6 +41,7 @@
     <link rel="preload" as="image" href="{{ $media('cabin-wall.webp') }}">
     <link rel="preload" as="image" href="{{ $media('sky.webp') }}">
     <link rel="stylesheet" href="{{ asset('css/transfer-search.css') }}?v={{ filemtime(public_path('css/transfer-search.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/home.css') }}?v={{ filemtime(public_path('css/home.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/home-3.css') }}?v={{ filemtime(public_path('css/home-3.css')) }}">
 
     <div class="h3-flight" data-h3-flight style="--h3-land-static: url('{{ $media('europe-aerial-2048.jpg') }}')">
@@ -125,8 +138,8 @@
                     <span>по&nbsp;Европе</span>
                 </p>
                 <p class="h3-stage__title h3-stage__title--right" data-h3-right>
-                    <span>Встретим</span>
-                    <span>у&nbsp;трапа</span>
+                    <span>Просто и</span>
+                    <span> надежно</span>
                 </p>
                 <p class="h3-stage__hint" data-h3-hint>
                     <span class="h3-stage__hint-line"></span>
@@ -137,7 +150,19 @@
 
         <div class="h3-runway" data-h3-runway></div>
 
-        <section class="h3-order" id="order" data-h3-order aria-labelledby="h3-order-title">
+        <section class="h3-order" id="request" data-h3-order aria-labelledby="h3-order-title">
+            @if ($orderBackground)
+                <div class="h3-order__backdrop" data-h3-order-backdrop aria-hidden="true">
+                    <img
+                        class="h3-order__backdrop-photo"
+                        src="{{ $orderBackground }}"
+                        alt=""
+                        decoding="async"
+                        fetchpriority="low"
+                    >
+                    <div class="h3-order__backdrop-scrim"></div>
+                </div>
+            @endif
             <div class="container h3-order__inner">
                 <div class="h3-order__head" data-h3-head>
                     <p class="h3-order__eyebrow">{{ $screen['eyebrow'] }}</p>
@@ -163,59 +188,11 @@
         <div class="h3-horizon" aria-hidden="true"></div>
     </div>
 
-    <section class="intro" id="transfers">
-        <div class="container">
-            <div class="intro__grid">
-                <div>
-                    <span class="section-number">{{ $page->text('intro_kicker', '01 / ТРАНСФЕР') }}</span>
-                </div>
-                <div>
-                    <h2>{!! nl2br(e($page->text('intro_heading', "Передвигаться по Европе\nдолжно быть просто."))) !!}</h2>
-                </div>
-                <div>
-                    <p>
-                        {!! nl2br(e($page->text('intro_text', "Практичная информация о местных трансферах,\nмаршрутах, аэропортах и направлениях.\nВсё, что нужно, чтобы уверенно спланировать поездку."))) !!}
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="section" id="destinations">
-        <div class="container">
-            <div class="section__intro">
-                <p class="eyebrow">{{ $page->text('destinations_kicker', '02 / Направления') }}</p>
-                <h2>{{ $page->text('destinations_heading', 'Один бренд. Много локальных точек.') }}</h2>
-                <p>{{ $page->text('destinations_text', 'TRANSFER POINT — это не один автомобиль и не один перевозчик. Это система доступа к местным предложениям трансфера. Формула всегда одна: TRANSFER POINT: [НАПРАВЛЕНИЕ].') }}</p>
-            </div>
-            <div class="cards">
-                @foreach ($destinations as $item)
-                    <a class="card" href="{{ route('destination', $item) }}">
-                        @if ($item->badgeUrl())
-                            <img src="{{ $item->badgeUrl() }}" alt="" class="card__badge">
-                        @endif
-                        <span class="card__kicker">TRANSFER POINT:</span>
-                        <strong>{{ $item->name }}</strong>
-                        <span class="card__meta">{{ $item->tagline }}</span>
-                    </a>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-    <section class="section section--muted" id="how">
-        <div class="container split">
-            <p class="eyebrow">{{ $page->text('how_kicker', '03 / Как это работает') }}</p>
-            <div>
-                <h2>{{ $page->text('how_heading', 'Информационный сервис, а не свой автопарк.') }}</h2>
-                <ul class="facts">
-                    @foreach ($page->list('how_items', ['Найдите местные варианты трансфера', 'Сравните доступные предложения', 'Запросите информацию о трансфере', 'Свяжитесь с местными перевозчиками']) as $item)
-                        <li>{{ $item }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-    </section>
+    <div class="h3-home-blocks">
+        @foreach ($homeTailSections as $section)
+            @include($section['partial'], ['section' => $section])
+        @endforeach
+    </div>
 
     <script src="{{ asset('js/home-3.js') }}?v={{ filemtime(public_path('js/home-3.js')) }}" defer></script>
 @endsection

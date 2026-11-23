@@ -65,8 +65,9 @@
             </div>
         </div>
         <nav class="home-footer__legal" aria-label="Документы">
-            <a href="{{ route('legal.privacy') }}">{{ $footer['privacy_label'] }}</a>
-            <a href="{{ route('legal.consent') }}">{{ $footer['consent_label'] }}</a>
+            @foreach ($footer['legal_links'] as $link)
+                <a href="{{ $link['href'] }}">{{ $link['label'] }}</a>
+            @endforeach
             <button type="button" class="home-footer__cookie" data-cookie-open>{{ $footer['cookie_label'] }}</button>
         </nav>
         <div class="home-footer__bottom">

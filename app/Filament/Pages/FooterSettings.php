@@ -258,6 +258,14 @@ class FooterSettings extends Page
                             ->label('Согласие на обработку данных')
                             ->required()
                             ->maxLength(120),
+                        TextInput::make('legal.user_agreement_label')
+                            ->label('Пользовательское соглашение')
+                            ->required()
+                            ->maxLength(120),
+                        TextInput::make('legal.application_rules_label')
+                            ->label('Правила приёма и передачи заявок')
+                            ->required()
+                            ->maxLength(120),
                         TextInput::make('legal.cookie_label')
                             ->label('Настройки cookie')
                             ->required()

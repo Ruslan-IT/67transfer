@@ -7,9 +7,10 @@ use App\Http\Controllers\LegalController;
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [SiteController::class, 'home'])->name('home');
+Route::get('/', HomeThreeController::class)->name('home');
 Route::get('/home-2', HomeTwoController::class)->name('home-2');
-Route::get('/home-3', HomeThreeController::class)->name('home-3');
+Route::get('/home-3', fn () => redirect()->route('home'))->name('home-3');
+Route::get('/home-classic', [SiteController::class, 'home'])->name('home-classic');
 Route::get('/destinations', [SiteController::class, 'destinations'])->name('destinations');
 Route::get('/information', [SiteController::class, 'information'])->name('information');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
@@ -22,6 +23,8 @@ Route::get('/transfer/request', [SiteController::class, 'transferRequest'])->nam
 Route::post('/transfer/request', [SiteController::class, 'transferRequestStore'])->middleware('throttle:60,1')->name('transfer.request.store');
 Route::get('/privacy-policy', [LegalController::class, 'privacy'])->name('legal.privacy');
 Route::get('/personal-data-consent', [LegalController::class, 'consent'])->name('legal.consent');
+Route::get('/user-agreement', [LegalController::class, 'userAgreement'])->name('legal.user-agreement');
+Route::get('/application-rules', [LegalController::class, 'applicationRules'])->name('legal.application-rules');
 
 Route::get('/demo/v-class-scene', fn () => response()
     ->view('demo.v-class-scene')

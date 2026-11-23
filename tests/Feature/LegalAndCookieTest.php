@@ -34,6 +34,10 @@ class LegalAndCookieTest extends TestCase
         $this->assertStringContainsString('Настройки cookie', $home);
         $this->assertStringContainsString(route('legal.privacy'), $home);
         $this->assertStringContainsString(route('legal.consent'), $home);
+        $this->assertStringContainsString(route('legal.user-agreement'), $home);
+        $this->assertStringContainsString(route('legal.application-rules'), $home);
+        $this->assertStringContainsString('Пользовательское соглашение', $home);
+        $this->assertStringContainsString('Правила приёма и передачи заявок', $home);
         $this->assertStringNotContainsString('mc.yandex.ru/metrika/tag.js', $home);
         $this->assertStringNotContainsString('mc.yandex.ru/watch/', $home);
 
@@ -45,6 +49,57 @@ class LegalAndCookieTest extends TestCase
         $consent = $this->get(route('legal.consent'))->assertOk()->getContent();
         $this->assertStringContainsString('Согласие на обработку персональных данных', $consent);
         $this->assertStringNotContainsString('Согласен с политикой', $consent);
+
+        $agreement = $this->get(route('legal.user-agreement'))->assertOk()->getContent();
+        $this->assertStringContainsString('Пользовательское соглашение', $agreement);
+        $this->assertStringContainsString('Общие положения', $agreement);
+        $this->assertStringContainsString('не подтверждает поездку', $agreement);
+        $this->assertStringContainsString('legal-doc', $agreement);
+
+        $rules = $this->get(route('legal.application-rules'))->assertOk()->getContent();
+        $this->assertStringContainsString('Правила приёма и передачи заявок', $rules);
+        $this->assertStringContainsString('Способы поступления заявок', $rules);
+        $this->assertStringContainsString('не означает автоматического подтверждения поездки', $rules);
+        $this->assertStringContainsString('legal-doc', $rules);
+    }
+
+    public function test_unpublished_legal_documents_are_hidden_from_footer(): void
+    {
+        Page::query()->create([
+            'title' => 'Главная',
+            'slug' => 'home',
+            'content' => [],
+            'is_published' => true,
+        ]);
+
+        LegalDocument::ensureDefaults();
+
+        $agreement = LegalDocument::query()->where('key', LegalDocuments::USER_AGREEMENT)->firstOrFail();
+        $agreement->saveRevision([
+            'title' => $agreement->title,
+            'slug' => $agreement->slug,
+            'body' => $agreement->body,
+            'is_published' => false,
+        ]);
+
+        $rules = LegalDocument::query()->where('key', LegalDocuments::APPLICATION_RULES)->firstOrFail();
+        $rules->saveRevision([
+            'title' => $rules->title,
+            'slug' => $rules->slug,
+            'body' => $rules->body,
+            'is_published' => false,
+        ]);
+
+        $home = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString(route('legal.privacy'), $home);
+        $this->assertStringContainsString(route('legal.consent'), $home);
+        $this->assertStringNotContainsString(route('legal.user-agreement'), $home);
+        $this->assertStringNotContainsString(route('legal.application-rules'), $home);
+        $this->assertStringContainsString('data-cookie-open', $home);
+
+        $this->get(route('legal.user-agreement'))->assertNotFound();
+        $this->get(route('legal.application-rules'))->assertNotFound();
     }
 
     public function test_new_consent_version_does_not_replace_an_accepted_text(): void
@@ -118,6 +173,21 @@ class LegalAndCookieTest extends TestCase
             ->assertOk()
             ->assertSee('<title>SEO согласие</title>', false)
             ->assertSee('Описание согласия для поисковиков.', false);
+
+        $agreement = LegalDocument::query()->where('key', LegalDocuments::USER_AGREEMENT)->firstOrFail();
+        $agreement->saveRevision([
+            'title' => $agreement->title,
+            'slug' => $agreement->slug,
+            'body' => $agreement->body,
+            'is_published' => true,
+            'meta_title' => 'SEO соглашение',
+            'meta_description' => 'Описание соглашения для поисковиков.',
+        ]);
+
+        $this->get(route('legal.user-agreement'))
+            ->assertOk()
+            ->assertSee('<title>SEO соглашение</title>', false)
+            ->assertSee('Описание соглашения для поисковиков.', false);
     }
 
     public function test_contact_and_destination_forms_require_consent(): void

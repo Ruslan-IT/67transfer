@@ -30,7 +30,7 @@ class HomeBlocksTest extends TestCase
     {
         $this->assertSame(0, HomeBlock::query()->count());
 
-        $html = $this->get('/')->assertOk()->getContent();
+        $html = $this->get('/home-classic')->assertOk()->getContent();
 
         $this->assertStringContainsString('id="how"', $html);
         $this->assertStringContainsString('id="about"', $html);
@@ -49,7 +49,7 @@ class HomeBlocksTest extends TestCase
             ->where('type', HomeBlockRegistry::FAQ)
             ->update(['is_enabled' => false]);
 
-        $html = $this->get('/')->assertOk()->getContent();
+        $html = $this->get('/home-classic')->assertOk()->getContent();
 
         $this->assertStringContainsString('id="how"', $html);
         $this->assertStringContainsString('id="about"', $html);
@@ -84,7 +84,7 @@ class HomeBlocksTest extends TestCase
         $faq->update(['sort_order' => 20]);
         $cta->update(['sort_order' => 40]);
 
-        $html = $this->get('/')->assertOk()->getContent();
+        $html = $this->get('/home-classic')->assertOk()->getContent();
 
         $aboutPos = strpos($html, 'id="about"');
         $faqPos = strpos($html, 'id="questions"');
@@ -111,7 +111,7 @@ class HomeBlocksTest extends TestCase
             ->where('type', HomeBlockRegistry::HOW_IT_WORKS)
             ->update(['payload' => ['steps' => 'broken']]);
 
-        $html = $this->get('/')->assertOk()->getContent();
+        $html = $this->get('/home-classic')->assertOk()->getContent();
 
         $this->assertStringContainsString('Оставьте заявку', $html);
         $this->assertStringContainsString('Согласуйте поездку', $html);

@@ -249,10 +249,26 @@ a {
 /*
  * Текстовые ссылки: мягкая смена цвета.
  * Кнопочные и «карточные» ссылки исключены — у них свои hover-правила.
+ * Селектор html…a сильнее .card / .menu__item и иначе затирает их transition
+ * (например transform у карточек направлений) до одного color — hover дёргается.
  * Transition только вне смены темы, иначе цвет накладывается на интерполяцию токенов.
  */
 @media (prefers-reduced-motion: no-preference) {
-    html.theme-ready:not(.theme-animating) a {
+    html.theme-ready:not(.theme-animating) a:not(
+        .logo,
+        .wordmark,
+        .card,
+        .card--photo,
+        .contact-card,
+        .menu__item,
+        .blog-card,
+        .blog-card__media,
+        .home-cta__button,
+        .hero__button,
+        .pager__btn,
+        .pager__page,
+        .transfer-request__submit
+    ) {
         transition: color 0.22s ease;
     }
 }
