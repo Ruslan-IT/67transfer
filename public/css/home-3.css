@@ -694,7 +694,7 @@ body:has(.h3-flight) .header.is-solid .h3-nav__link {
 .h3-cta-layer {
     position: fixed;
     right: 0;
-    bottom: max(28px, 4.5vh);
+    bottom: max(10px, 2.0vh);
     left: 0;
     z-index: 50;
     display: flex;
@@ -1139,7 +1139,7 @@ body:has(.h3-flight) .header.is-solid .h3-nav__link {
     }
 
     .h3-cta-layer {
-        bottom: max(20px, 3vh);
+        bottom: max(5px, 1vh);
         padding-inline: 16px;
     }
 
