@@ -14,7 +14,7 @@ body:has(.h3-flight) .header {
     border-bottom: 1px solid transparent;
 }
 
-/* Полупрозрачный фон: в начале анимации выключен, у #request и ниже — включён. */
+/* Полупрозрачный фон: на самом верху выключен, после ухода с hero — включён (класс .is-solid). */
 body:has(.h3-flight) .header::before {
     content: "";
     position: absolute;
@@ -56,7 +56,7 @@ body:has(.h3-flight) .header.is-solid .h3-nav__link {
     position: relative;
     padding: 8px 0;
     color: #fff;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 500;
     letter-spacing: -0.01em;
     line-height: 1.2;
@@ -133,7 +133,7 @@ body:has(.h3-flight) .header.is-solid .h3-nav__link {
     padding: 12px 14px;
     border-radius: 10px;
     color: var(--color-text);
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 500;
     white-space: nowrap;
 }
@@ -662,12 +662,16 @@ body:has(.h3-flight) .header.is-solid .h3-nav__link {
     display: flex;
     flex-direction: column;
     margin: 0;
-    font-size: clamp(34px, 5.4vw, 92px);
+    font-size: clamp(28px, 4.6vw, 76px);
     font-weight: 800;
     letter-spacing: -0.045em;
     line-height: 0.92;
     text-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
     will-change: transform, opacity;
+}
+
+.h3-stage__title span {
+    white-space: nowrap;
 }
 
 .h3-stage__title--left {
@@ -686,51 +690,197 @@ body:has(.h3-flight) .header.is-solid .h3-nav__link {
     color: rgba(246, 241, 234, 0.55);
 }
 
-.h3-stage__hint {
-    position: absolute;
-    left: 50%;
-    bottom: max(28px, 5vh);
+/* Fixed CTA относительно окна браузера — вне .h3-flight. */
+.h3-cta-layer {
+    position: fixed;
+    right: 0;
+    bottom: max(28px, 4.5vh);
+    left: 0;
+    z-index: 50;
     display: flex;
-    flex-direction: column;
+    justify-content: center;
+    padding-inline: 16px;
+    pointer-events: none;
+}
+
+.h3-cta {
+    pointer-events: none;
+}
+
+.h3-cta__magnet {
+    pointer-events: auto;
+    will-change: transform;
+}
+
+.h3-cta__btn {
+    display: flex;
     align-items: center;
-    gap: 14px;
-    margin: 0;
-    color: rgba(246, 241, 234, 0.82);
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.2em;
-    text-align: center;
-    text-transform: uppercase;
-    transform: translateX(-50%);
+    gap: 10px;
+    padding: 8px;
+    border-radius: 999px;
+    background: rgba(246, 241, 234, 0.16);
+    box-shadow:
+        0 8px 24px rgba(6, 24, 44, 0.18),
+        inset 0 0 0 1px rgba(246, 241, 234, 0.18);
+    color: #213650;
+    text-decoration: none;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.h3-cta__label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 22px 0 24px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #f6f1ea;
+    box-shadow:
+        0 8px 17px rgba(0, 0, 0, 0.08),
+        0 32px 32px rgba(0, 0, 0, 0.04);
+}
+
+.h3-cta__text {
+    display: inline-flex;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1;
     white-space: nowrap;
 }
 
-.h3-stage__hint-line {
+.h3-cta__text--alt {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 22px 0 24px;
+}
+
+.h3-cta__char {
+    display: inline-block;
+    will-change: transform, opacity;
+}
+
+.h3-cta__icon {
     position: relative;
-    width: 1px;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
     height: 44px;
     overflow: hidden;
-    background: rgba(246, 241, 234, 0.22);
-}
-
-.h3-stage__hint-line::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: -50%;
-    width: 1px;
-    height: 50%;
+    border-radius: 50%;
     background: #f6f1ea;
-    animation: h3-hint 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    color: #213650;
+    box-shadow:
+        0 8px 17px rgba(0, 0, 0, 0.08),
+        0 32px 32px rgba(0, 0, 0, 0.04);
 }
 
-@keyframes h3-hint {
-    from {
-        transform: translateY(0);
+.h3-cta__plane {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    will-change: transform;
+}
+
+.h3-cta__plane--alt {
+    position: absolute;
+}
+
+.h3-cta__plane svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+.h3-cta__btn:focus-visible {
+    outline: 2px solid #ffd21c;
+    outline-offset: 4px;
+}
+
+.h3-stage__hint {
+    position: absolute;
+    left: auto;
+    right: max(24px, 5vw);
+    bottom: max(28px, 5vh);
+    z-index: 9;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: min(42vw, 280px);
+    margin: 0;
+    color: rgba(246, 241, 234, 0.96);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-align: left;
+    text-transform: uppercase;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
+    white-space: normal;
+}
+
+.h3-stage__hint-copy {
+    display: block;
+    line-height: 1.45;
+}
+
+.h3-stage__hint-arrows {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0;
+    width: 28px;
+    height: 40px;
+    color: #ffffff;
+    filter:
+        drop-shadow(0 1px 2px rgba(6, 24, 44, 0.55))
+        drop-shadow(0 0 10px rgba(255, 255, 255, 0.4));
+}
+
+.h3-stage__hint-chevron {
+    display: block;
+    width: 24px;
+    height: 14px;
+    opacity: 0;
+    transform: translate3d(0, -5px, 0);
+    will-change: transform, opacity;
+    animation: h3-hint-chevron 1.65s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+
+.h3-stage__hint-chevron:nth-child(2) {
+    animation-delay: 0.32s;
+}
+
+@keyframes h3-hint-chevron {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, -6px, 0);
     }
 
-    to {
-        transform: translateY(300%);
+    18% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+
+    55% {
+        opacity: 0.7;
+        transform: translate3d(0, 6px, 0);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0);
     }
 }
 
@@ -750,7 +900,7 @@ body:has(.h3-flight) .header.is-solid .h3-nav__link {
     position: relative;
     z-index: 2;
     margin-top: calc(var(--h3-stage-h) * -0.35);
-    padding: 22vh 0 12vh;
+    padding: 12vh 0 12vh;
     color: #fff;
 }
 
@@ -824,7 +974,7 @@ body:has(.h3-flight) .header.is-solid .h3-nav__link {
 .h3-order__eyebrow {
     margin: 0;
     color: rgba(255, 255, 255, 0.82);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 500;
     letter-spacing: 0.2em;
     line-height: 1.4;
@@ -835,7 +985,7 @@ body:has(.h3-flight) .header.is-solid .h3-nav__link {
     max-width: 10em;
     margin: 16px 0 0;
     color: #fff;
-    font-size: clamp(36px, 4.2vw, 62px);
+    font-size: clamp(36px, 4.2vw, 50px);
     font-weight: 800;
     letter-spacing: -0.045em;
     line-height: 0.98;
@@ -846,7 +996,7 @@ body:has(.h3-flight) .header.is-solid .h3-nav__link {
     max-width: 26em;
     margin: 22px 0 0;
     color: rgba(255, 255, 255, 0.9);
-    font-size: 18px;
+    font-size: 19px;
     line-height: 1.45;
 }
 
@@ -870,14 +1020,14 @@ body:has(.h3-flight) .header.is-solid .h3-nav__link {
 }
 
 .h3-order__points strong {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 700;
     letter-spacing: -0.01em;
 }
 
 .h3-order__points span {
     color: rgba(255, 255, 255, 0.8);
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.45;
 }
 
@@ -951,7 +1101,7 @@ body:has(.h3-flight) .header.is-solid .h3-nav__link {
     }
 
     .h3-stage__title {
-        font-size: clamp(30px, 7.4vw, 64px);
+        font-size: clamp(26px, 6.2vw, 52px);
     }
 
     .h3-stage__title--left {
@@ -960,7 +1110,7 @@ body:has(.h3-flight) .header.is-solid .h3-nav__link {
 
     .h3-stage__title--right {
         top: auto;
-        bottom: calc(max(28px, 5vh) + 92px);
+        bottom: calc(max(28px, 5vh) + 118px);
     }
 }
 
@@ -976,7 +1126,7 @@ body:has(.h3-flight) .header.is-solid .h3-nav__link {
     }
 
     .h3-stage__title {
-        font-size: clamp(30px, 9.5vw, 44px);
+        font-size: clamp(22px, 7vw, 34px);
     }
 
     .h3-stage__title--left {
@@ -985,12 +1135,46 @@ body:has(.h3-flight) .header.is-solid .h3-nav__link {
 
     .h3-stage__title--right {
         top: auto;
-        bottom: calc(max(28px, 5vh) + 92px);
+        bottom: calc(max(28px, 5vh) + 118px);
+    }
+
+    .h3-cta-layer {
+        bottom: max(20px, 3vh);
+        padding-inline: 16px;
+    }
+
+    .h3-cta {
+        width: max-content;
+        max-width: calc(100vw - 32px);
+    }
+
+    .h3-cta__btn {
+        gap: 8px;
+        padding: 6px;
+    }
+
+    .h3-cta__label {
+        min-height: 40px;
+        padding: 0 16px 0 18px;
+    }
+
+    .h3-cta__text,
+    .h3-cta__text--alt {
+        font-size: 15px;
+        padding: 0;
+    }
+
+    .h3-cta__text--alt {
+        padding: 0 16px 0 18px;
+    }
+
+    .h3-cta__icon {
+        width: 40px;
+        height: 40px;
     }
 
     .h3-stage__hint {
-        font-size: 11px;
-        letter-spacing: 0.16em;
+        display: none;
     }
 
     .h3-order {
@@ -998,7 +1182,7 @@ body:has(.h3-flight) .header.is-solid .h3-nav__link {
     }
 
     .h3-order__lead {
-        font-size: 16px;
+        font-size: 17px;
     }
 
     .h3-order__points {
@@ -1023,8 +1207,16 @@ body:has(.h3-flight) .header.is-solid .h3-nav__link {
 @media (prefers-reduced-motion: reduce) {
     .h3-land__mist,
     .h3-sky__track,
-    .h3-stage__hint-line::after {
+    .h3-stage__hint-chevron {
         animation: none;
+        opacity: 0.85;
+        transform: none;
+    }
+
+    .h3-cta__magnet,
+    .h3-cta__char,
+    .h3-cta__plane {
+        transform: none !important;
     }
 }
 

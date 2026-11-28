@@ -49,19 +49,19 @@
     };
 
     const orderSection = pick("[data-h3-order]");
+    const stage = pick("[data-h3-stage]");
 
+    // Фон хедера только по позиции scrollY: прозрачный у самого верха,
+    // solid после ухода с начальной области hero. Без привязки к #request
+    // и без зависимости от направления прокрутки.
     const syncHeaderSolid = () => {
-        if (!header || !orderSection) {
+        if (!header) {
             return;
         }
 
-        // Включаем фон, когда блок заявки (#request) доходит до хедера
-        // (запас учитывает scroll-padding у якорных переходов).
-        const headerBottom = header.getBoundingClientRect().bottom;
-        header.classList.toggle(
-            "is-solid",
-            orderSection.getBoundingClientRect().top <= headerBottom + 48,
-        );
+        const stageHeight = stage?.offsetHeight || window.innerHeight;
+        const threshold = Math.max(32, Math.round(stageHeight * 0.1));
+        header.classList.toggle("is-solid", window.scrollY > threshold);
     };
 
     fitPorthole();
@@ -87,32 +87,186 @@
         });
     }
 
+    // CTA вынесена из .h3-flight (fixed к окну) — ищем в document, не только в root.
+    const ctaLayer = document.querySelector("[data-h3-cta-layer]");
+    const ctaRoot = document.querySelector("[data-h3-cta]");
+    const ctaLink = document.querySelector("[data-h3-cta-link]");
+    const ctaMagnet = document.querySelector("[data-h3-cta-magnet]");
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const magneticOk = window.matchMedia("(min-width: 992px)");
+
+    const scrollToRequest = (event) => {
+        const target = document.getElementById("request");
+
+        if (!target) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const headerOffset = (header ? header.offsetHeight : 0) + 12;
+        const top = target.getBoundingClientRect().top + window.scrollY - headerOffset;
+
+        window.scrollTo({
+            top: Math.max(0, top),
+            behavior: reduceMotion.matches ? "auto" : "smooth",
+        });
+    };
+
+    if (ctaLink) {
+        ctaLink.addEventListener("click", scrollToRequest);
+    }
+
+    const splitCtaChars = (node) => {
+        const raw = node.textContent || "";
+        node.textContent = "";
+
+        [...raw].forEach((char) => {
+            const span = document.createElement("span");
+            span.className = "h3-cta__char";
+            span.textContent = char === " " ? "\u00A0" : char;
+            node.appendChild(span);
+        });
+
+        return [...node.children];
+    };
+
+    const initCtaHover = () => {
+        if (!window.gsap || !ctaLink || reduceMotion.matches || !finePointer.matches) {
+            return;
+        }
+
+        const texts = ctaLink.querySelectorAll("[data-h3-cta-text]");
+        const icons = ctaLink.querySelectorAll("[data-h3-cta-icon]");
+
+        if (texts.length < 2 || icons.length < 2) {
+            return;
+        }
+
+        const [textA, textB] = texts;
+        const [iconA, iconB] = icons;
+        const charsA = splitCtaChars(textA);
+        const charsB = splitCtaChars(textB);
+
+        gsap.set(charsA, { yPercent: 0, opacity: 1 });
+        gsap.set(charsB, { yPercent: 100, opacity: 0 });
+        gsap.set(iconA, { xPercent: 0, yPercent: 0 });
+        gsap.set(iconB, { xPercent: -150, yPercent: 75 });
+
+        const hover = gsap.timeline({ paused: true });
+
+        hover
+            .to(charsA, {
+                yPercent: -100,
+                opacity: 0,
+                duration: 0.55,
+                ease: "power2.out",
+                stagger: 0.012,
+            }, 0)
+            .to(charsB, {
+                yPercent: 0,
+                opacity: 1,
+                duration: 0.55,
+                ease: "power2.out",
+                stagger: 0.012,
+            }, 0)
+            .to(iconA, {
+                xPercent: 150,
+                yPercent: -75,
+                duration: 0.7,
+                ease: "power2.inOut",
+            }, 0)
+            .to(iconB, {
+                xPercent: 0,
+                yPercent: 0,
+                duration: 0.7,
+                ease: "power2.inOut",
+            }, 0);
+
+        ctaLink.addEventListener("mouseenter", () => hover.play());
+        ctaLink.addEventListener("mouseleave", () => hover.reverse());
+        ctaLink.addEventListener("focusin", () => hover.play());
+        ctaLink.addEventListener("focusout", () => hover.reverse());
+    };
+
+    const initCtaMagnetic = () => {
+        if (!window.gsap || !ctaMagnet || reduceMotion.matches || !finePointer.matches) {
+            return;
+        }
+
+        const strength = parseFloat(ctaMagnet.getAttribute("data-magnetic-strength") || "18");
+        let active = false;
+
+        const reset = (immediate) => {
+            gsap.killTweensOf(ctaMagnet);
+
+            if (immediate) {
+                gsap.set(ctaMagnet, { x: 0, y: 0, rotate: 0 });
+                return;
+            }
+
+            gsap.to(ctaMagnet, {
+                x: 0,
+                y: 0,
+                rotate: 0,
+                duration: 1.4,
+                ease: "elastic.out(1, 0.35)",
+            });
+        };
+
+        const onMove = (event) => {
+            if (!magneticOk.matches || !active) {
+                return;
+            }
+
+            const box = ctaMagnet.getBoundingClientRect();
+            const x = ((event.clientX - box.left) / box.width - 0.5) * (strength / 16);
+            const y = ((event.clientY - box.top) / box.height - 0.5) * (strength / 16);
+
+            gsap.to(ctaMagnet, {
+                x: `${x}em`,
+                y: `${y}em`,
+                rotate: 0.001,
+                duration: 1.2,
+                ease: "power4.out",
+                overwrite: true,
+            });
+        };
+
+        ctaMagnet.addEventListener("pointerenter", () => {
+            if (!magneticOk.matches) {
+                return;
+            }
+
+            active = true;
+        });
+        ctaMagnet.addEventListener("pointerleave", () => {
+            active = false;
+            reset(false);
+        });
+        ctaMagnet.addEventListener("pointermove", onMove);
+
+        magneticOk.addEventListener("change", () => {
+            active = false;
+            reset(true);
+        });
+    };
+
+    initCtaHover();
+    initCtaMagnetic();
+
     if (!window.gsap || !window.ScrollTrigger || reduceMotion.matches) {
         return;
     }
 
     gsap.registerPlugin(ScrollTrigger);
 
-    if (header && orderSection) {
-        ScrollTrigger.create({
-            trigger: orderSection,
-            start: () => `top ${header.offsetHeight + 48}px`,
-            end: "max",
-            invalidateOnRefresh: true,
-            onToggle: (self) => {
-                header.classList.toggle("is-solid", self.isActive);
-            },
-            onRefresh: (self) => {
-                header.classList.toggle("is-solid", self.isActive);
-            },
-        });
-    }
-
     const lite = Boolean(navigator.connection?.saveData)
         || ((navigator.hardwareConcurrency || 8) <= 4 && (navigator.deviceMemory || 8) <= 4);
 
     root.classList.add("is-animated", "is-at-start");
     root.classList.toggle("is-lite", lite);
+    syncHeaderSolid();
 
     const runway = pick("[data-h3-runway]");
     const order = orderSection;

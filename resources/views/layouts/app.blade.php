@@ -38,6 +38,11 @@
     @if (request()->routeIs('transfer.request'))
         <link rel="stylesheet" href="{{ asset('css/transfer-request.css') }}?v={{ filemtime(public_path('css/transfer-request.css')) }}">
     @endif
+    @if (request()->routeIs('home'))
+        <link rel="stylesheet" href="{{ asset('css/transfer-search.css') }}?v={{ filemtime(public_path('css/transfer-search.css')) }}">
+        <link rel="stylesheet" href="{{ asset('css/home.css') }}?v={{ filemtime(public_path('css/home.css')) }}">
+        <link rel="stylesheet" href="{{ asset('css/home-3.css') }}?v={{ filemtime(public_path('css/home-3.css')) }}">
+    @endif
 
     <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
 
