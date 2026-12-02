@@ -1,0 +1,168 @@
+/* Compact scroll experiment for /home-compact-test only.
+   Overrides home-3.css runway length — does not affect the main homepage. */
+
+.h3-flight--compact {
+    --h3-runway: 160vh;
+}
+
+.h3-flight--compact .h3-order {
+    /* Pull the form into view sooner after Europe appears. */
+    margin-top: calc(var(--h3-stage-h) * -0.42);
+    padding: 8vh 0 10vh;
+}
+
+@media (max-width: 1024px) and (orientation: portrait) {
+    .h3-flight--compact {
+        --h3-runway: 145vh;
+    }
+}
+
+@media (max-width: 767px) {
+    .h3-flight--compact {
+        --h3-runway: 130vh;
+    }
+
+    .h3-flight--compact .h3-order {
+        margin-top: calc(var(--h3-stage-h) * -0.38);
+        padding: 14vh 0 8vh;
+    }
+}
+
+/* ---------- Request popup (Premiere-style, compact-test only) ---------- */
+
+.h3-request-modal[hidden] {
+    display: none !important;
+}
+
+.h3-request-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 140;
+    display: grid;
+    place-items: end center;
+    padding: max(16px, 2vh) 16px max(16px, 2.5vh);
+    pointer-events: none;
+}
+
+.h3-request-modal.is-open {
+    pointer-events: auto;
+}
+
+.h3-request-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(6, 24, 44, 0.48);
+    backdrop-filter: blur(10px) saturate(1.05);
+    -webkit-backdrop-filter: blur(10px) saturate(1.05);
+    opacity: 0;
+    cursor: pointer;
+}
+
+.h3-request-modal__dialog {
+    position: relative;
+    z-index: 1;
+    width: min(1120px, calc(100vw - 32px));
+    max-height: min(92vh, 960px);
+    overflow: auto;
+    padding: 28px 28px 24px;
+    border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+    border-radius: 28px;
+    background: var(--color-surface);
+    box-shadow:
+        0 24px 80px rgba(4, 34, 72, 0.28),
+        0 4px 18px rgba(4, 34, 72, 0.1);
+    color: var(--color-text);
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.985);
+    transform-origin: 50% 100%;
+}
+
+.h3-request-modal__close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.h3-request-modal__close span {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    width: 18px;
+    height: 2px;
+    background: currentColor;
+}
+
+.h3-request-modal__close span:first-child {
+    transform: translateY(-50%) rotate(45deg);
+}
+
+.h3-request-modal__close span:last-child {
+    transform: translateY(-50%) rotate(-45deg);
+}
+
+.h3-request-modal__head {
+    padding-right: 56px;
+    margin-bottom: 18px;
+}
+
+.h3-request-modal__eyebrow {
+    margin: 0 0 6px;
+    color: color-mix(in srgb, var(--color-text) 62%, transparent);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.h3-request-modal__title {
+    margin: 0;
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+}
+
+.h3-request-modal__body .transfer-search {
+    padding: 0;
+    background: transparent;
+}
+
+.h3-request-modal__body .transfer-search__card {
+    box-shadow: none;
+}
+
+body.h3-request-open {
+    overflow: hidden;
+}
+
+@media (max-width: 767px) {
+    .h3-request-modal {
+        padding: 0;
+        place-items: end stretch;
+    }
+
+    .h3-request-modal__dialog {
+        width: 100%;
+        max-height: min(94vh, 100%);
+        padding: 20px 16px 18px;
+        border-radius: 24px 24px 0 0;
+        border-left: 0;
+        border-right: 0;
+        border-bottom: 0;
+    }
+
+    .h3-request-modal__close {
+        top: 14px;
+        right: 14px;
+        width: 40px;
+        height: 40px;
+    }
+}

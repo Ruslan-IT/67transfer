@@ -23,6 +23,7 @@ class Destination extends Model
         'home',
         'home-2',
         'home-3',
+        'home-compact-test',
         'home-classic',
         'blog',
         'contacts',

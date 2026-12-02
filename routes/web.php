@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\HomeCompactTestController;
 use App\Http\Controllers\HomeThreeController;
 use App\Http\Controllers\HomeTwoController;
 use App\Http\Controllers\LegalController;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeThreeController::class)->name('home');
 Route::get('/home-2', HomeTwoController::class)->name('home-2');
 Route::get('/home-3', fn () => redirect()->route('home'))->name('home-3');
+Route::get('/home-compact-test', HomeCompactTestController::class)->name('home-compact-test');
 Route::get('/home-classic', [SiteController::class, 'home'])->name('home-classic');
 Route::get('/destinations', [SiteController::class, 'destinations'])->name('destinations');
 Route::get('/information', [SiteController::class, 'information'])->name('information');
