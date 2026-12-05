@@ -84,7 +84,7 @@ body .hero_scroll-area {
 
 .tp-request.tp-request--jet-slot .h3-order__head h1 {
     max-width: 100%;
-    font-size: clamp(28px, 2.3vw, 35px);
+    font-size: clamp(25px, 2.3vw, 30px);
     overflow-wrap: anywhere;
 }
 
