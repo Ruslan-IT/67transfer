@@ -186,7 +186,8 @@ HTML;
             ? $page->seoDescription()
             : 'Transfer. — сервис заказа трансферов. Комфортные поездки в аэропорты, между городами и по Европе. Надёжный трансфер под ваши задачи.';
         $canonical = rtrim(url('/'), '/').'/';
-        $shareImage = url('/images/home/hero-europe.webp');
+        // Keep the flying-plane OG preview (static frame + mp4) from the Jesko shell.
+        $shareImage = 'https://cdn.prod.website-files.com/68b57ef5ef86011d9b251e8e/68dbce4d905aab5a30362299_img_og.avif';
 
         $html = preg_replace(
             '/<title>.*?<\/title>/is',
@@ -216,8 +217,7 @@ HTML;
             $html = $this->replaceMetaTag($html, 'property', 'og:url', $canonical);
         }
 
-        // Jesko private-aviation leftovers must not appear in crawler/messenger previews.
-        $html = preg_replace('/\s*<meta\b[^>]*property=["\']og:video[^"\']*["\'][^>]*>/i', '', $html) ?? $html;
+        // Keep og:video (flying plane). Only replace Jesko aviation JSON-LD text.
         $html = preg_replace(
             '/\s*<script type="application\/ld\+json">.*?<\/script>/is',
             "\n    <script type=\"application/ld+json\">".json_encode([
