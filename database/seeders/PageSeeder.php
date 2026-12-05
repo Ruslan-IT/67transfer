@@ -39,9 +39,9 @@ class PageSeeder extends Seeder
                     'footer_note' => 'Transfer Point предоставляет информацию и помогает связаться с перевозчиком. Саму перевозку выполняют независимые компании.',
                 ],
                 'hero_image' => $this->storePublicImage('images/photos/airport-arrival.png', 'pages/hero/home.png'),
-                'meta_title' => 'TRANSFER POINT: ЕВРОПА',
-                'meta_description' => 'Связываем путешественников с местными перевозчиками по всей Европе.',
-                'meta_keywords' => 'трансфер, Европа, Transfer Point, аэропорт, маршруты',
+                'meta_title' => 'Transfer.',
+                'meta_description' => 'Transfer. — сервис заказа трансферов. Комфортные поездки в аэропорты, между городами и по Европе. Надёжный трансфер под ваши задачи.',
+                'meta_keywords' => 'трансфер, Transfer, аэропорт, Европа, заказ трансфера',
                 'is_published' => true,
             ]
         );

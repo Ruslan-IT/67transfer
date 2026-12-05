@@ -173,7 +173,7 @@ HTML;
     }
 
     /**
-     * Align Jesko shell meta with Transfer Point homepage SEO and canonical /.
+     * Align Jesko shell meta with Transfer. homepage SEO (static HTML, no JS).
      */
     private function applyHomeSeo(string $html, bool $isPrimaryHome): string
     {
@@ -181,11 +181,12 @@ HTML;
 
         $title = $page instanceof Page
             ? $page->seoTitle()
-            : 'TRANSFER POINT: ЕВРОПА';
+            : 'Transfer.';
         $description = $page instanceof Page
             ? $page->seoDescription()
-            : 'Связываем путешественников с местными перевозчиками по всей Европе.';
-        $canonical = url('/');
+            : 'Transfer. — сервис заказа трансферов. Комфортные поездки в аэропорты, между городами и по Европе. Надёжный трансфер под ваши задачи.';
+        $canonical = rtrim(url('/'), '/').'/';
+        $shareImage = url('/images/home/hero-europe.webp');
 
         $html = preg_replace(
             '/<title>.*?<\/title>/is',
@@ -194,37 +195,38 @@ HTML;
             1
         ) ?? $html;
 
-        $html = preg_replace(
-            '/<meta\s+content="[^"]*"\s+name="description">/i',
-            '<meta name="description" content="'.e($description).'">',
-            $html,
-            1
-        ) ?? $html;
+        $html = $this->replaceMetaTag($html, 'name', 'description', $description);
+        $html = $this->replaceMetaTag($html, 'property', 'og:title', $title);
+        $html = $this->replaceMetaTag($html, 'property', 'og:description', $description);
+        $html = $this->replaceMetaTag($html, 'property', 'og:image', $shareImage);
+        $html = $this->replaceMetaTag($html, 'property', 'og:type', 'website');
+        $html = $this->replaceMetaTag($html, 'name', 'twitter:title', $title);
+        $html = $this->replaceMetaTag($html, 'name', 'twitter:description', $description);
+        $html = $this->replaceMetaTag($html, 'name', 'twitter:image', $shareImage);
+        $html = $this->replaceMetaTag($html, 'name', 'twitter:card', 'summary_large_image');
 
-        $html = preg_replace(
-            '/<meta\s+content="[^"]*"\s+property="og:title">/i',
-            '<meta property="og:title" content="'.e($title).'">',
-            $html,
-            1
-        ) ?? $html;
+        if (! preg_match('/property=["\']og:url["\']/i', $html)) {
+            $html = preg_replace(
+                '/(<meta\b[^>]*property=["\']og:type["\'][^>]*>)/i',
+                '$1'."\n    <meta property=\"og:url\" content=\"".e($canonical)."\">",
+                $html,
+                1
+            ) ?? $html;
+        } else {
+            $html = $this->replaceMetaTag($html, 'property', 'og:url', $canonical);
+        }
 
+        // Jesko private-aviation leftovers must not appear in crawler/messenger previews.
+        $html = preg_replace('/\s*<meta\b[^>]*property=["\']og:video[^"\']*["\'][^>]*>/i', '', $html) ?? $html;
         $html = preg_replace(
-            '/<meta\s+content="[^"]*"\s+property="og:description">/i',
-            '<meta property="og:description" content="'.e($description).'">',
-            $html,
-            1
-        ) ?? $html;
-
-        $html = preg_replace(
-            '/<meta\s+content="[^"]*"\s+name="twitter:title">/i',
-            '<meta name="twitter:title" content="'.e($title).'">',
-            $html,
-            1
-        ) ?? $html;
-
-        $html = preg_replace(
-            '/<meta\s+content="[^"]*"\s+name="twitter:description">/i',
-            '<meta name="twitter:description" content="'.e($description).'">',
+            '/\s*<script type="application\/ld\+json">.*?<\/script>/is',
+            "\n    <script type=\"application/ld+json\">".json_encode([
+                '@context' => 'https://schema.org',
+                '@type' => 'WebSite',
+                'name' => $title,
+                'url' => $canonical,
+                'description' => $description,
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP).'</script>',
             $html,
             1
         ) ?? $html;
@@ -246,6 +248,24 @@ HTML;
         }
 
         return $html;
+    }
+
+    /**
+     * Replace a Jesko-style or already-normalized meta tag without duplicating it.
+     */
+    private function replaceMetaTag(string $html, string $keyName, string $keyValue, string $content): string
+    {
+        $pattern = '/<meta\b[^>]*(?:'
+            .$keyName.'=["\']'.preg_quote($keyValue, '/').'["\'][^>]*content=["\'][^"\']*["\']'
+            .'|content=["\'][^"\']*["\'][^>]*'.$keyName.'=["\']'.preg_quote($keyValue, '/').'["\']'
+            .')[^>]*>/is';
+
+        $attr = $keyName === 'property' ? 'property' : 'name';
+        $replacement = '<meta '.$attr.'="'.e($keyValue).'" content="'.e($content).'">';
+
+        $updated = preg_replace($pattern, $replacement, $html, 1);
+
+        return is_string($updated) ? $updated : $html;
     }
 
     /**
