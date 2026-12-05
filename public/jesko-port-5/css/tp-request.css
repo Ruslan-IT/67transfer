@@ -30,8 +30,8 @@ body .hero_scroll-area {
 #flight > .container {
     width: 100%;
     max-width: none;
-    padding-left: 24px;
-    padding-right: 24px;
+    padding-left: 0;
+    padding-right: 0;
     box-sizing: border-box;
 }
 

@@ -264,7 +264,13 @@
         min-height: 44px;
     }
 
-    /* Fixed Jesko CTA */
+    /* Fixed Jesko CTA — lift ~10px off the bottom edge on phones. */
+    .cta {
+        bottom: 10px !important;
+        top: auto !important;
+        inset: auto 0 10px 0 !important;
+    }
+
     .btn-cta_btn {
         min-height: 44px;
     }
