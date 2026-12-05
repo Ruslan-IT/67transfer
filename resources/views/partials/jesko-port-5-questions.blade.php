@@ -104,15 +104,14 @@
                     $zStyle = $index === 0 ? ' style="z-index: 2;"' : '';
                 @endphp
                 <div benefits-media-item="{{ $key }}" role="listitem" class="benefits-media-cms_list_item w-dyn-item"{!! $zStyle !!}>
-                    <div benefits-img-w="{{ $key }}" class="benefits-media"@if ($index === 0) style="translate: none; rotate: none; scale: none; transform: translate(0px, 0px);"@endif>
-                        <div benefits-img="{{ $key }}" parallax="w" class="img-w"@if ($index === 0) style="translate: none; rotate: none; scale: none; transform: translate(0px, 0px);"@endif>
+                    <div benefits-img-w="{{ $key }}" class="benefits-media">
+                        <div benefits-img="{{ $key }}" parallax="w" class="img-w">
                             <img
                                 parallax="img"
                                 alt="{{ $photo['alt'] }}"
                                 src="{{ $photo['src'] }}"
                                 loading="eager"
                                 class="img-p"
-                                style="translate: none; rotate: none; scale: none; transform: translate(0%, -30%);"
                             >
                         </div>
                     </div>

@@ -6,20 +6,47 @@
  * That fitted ~4 short benefit rows. The Laravel FAQ has more/longer
  * items, so content overflowed the 100vh box and painted over #data.
  * Mobile already had height:auto (@media max-width:991px).
+ *
+ * Side effect of height:auto: .benefits-s_media stretched to the full
+ * accordion height while .benefits-media-cms_list_item stays
+ * position:absolute;inset:0 — photos stuck to the TOP of a very tall
+ * column and looked “too high” when a lower question opened.
+ *
+ * Sticky needs a non-clipping ancestor. Jesko wraps the page in
+ * `.transition-container.clip { overflow: clip }`, which kills sticky.
+ * Allow vertical overflow so the media column can pin; keep X clipped.
  */
+.transition-container.clip {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
 #questions .benefits-s {
   height: auto;
   min-height: var(--_special-units---100vh, 100vh);
 }
 
-/* Keep the media column stretched to the grown content column. */
 #questions .benefits-s .grid.fill {
-  align-items: stretch;
+  align-items: start;
 }
 
 #questions .benefits-s_media {
-  min-height: 100%;
-  align-self: stretch;
+  position: sticky;
+  top: 5.5rem; /* below fixed tp-header */
+  align-self: start;
+  width: 100%;
+  height: calc(100vh - 6.5rem);
+  max-height: calc(100vh - 6.5rem);
+  min-height: 0;
+  overflow: clip;
+}
+
+#questions .benefits-s_media .benefits-media-cms,
+#questions .benefits-s_media .benefits-media-cms_list,
+#questions .benefits-s_media .benefits-media-cms_list_item,
+#questions .benefits-s_media .benefits-media,
+#questions .benefits-s_media .img-w {
+  height: 100%;
 }
 
 /* FAQ answers/kickers use Jesko .p7 (~0.833em) — lift ordinary copy to ≥ 20px. */
@@ -32,4 +59,14 @@
 #questions .benefits-card_header .p5 {
   font-size: clamp(20px, 2.2vw, 28px);
   line-height: 1.3;
+}
+
+@media screen and (max-width: 991px) {
+  /* Desktop media column is hidden (.b-desktop); keep sticky rules inert. */
+  #questions .benefits-s_media {
+    position: static;
+    top: auto;
+    height: auto;
+    max-height: none;
+  }
 }

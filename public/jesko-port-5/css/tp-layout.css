@@ -35,19 +35,8 @@ section.section > .container {
  */
 .about-s .p7,
 .spec-s_right_top_desc_w .p7,
-.globe-factoid-s_card_bot_desc .p7,
 .globe-s_title .p7,
 .hero-s_bot_desc_title .p5 {
     font-size: max(20px, 1em);
     line-height: 1.45;
-}
-
-.globe-factoid-s_card_bot_desc .p7 {
-    font-size: 20px;
-}
-
-@media screen and (max-width: 991px) {
-    .globe-factoid-s_card_bot_desc .p7 {
-        font-size: 20px;
-    }
 }
