@@ -186,8 +186,9 @@ HTML;
             ? $page->seoDescription()
             : 'Transfer. — сервис заказа трансферов. Комфортные поездки в аэропорты, между городами и по Европе. Надёжный трансфер под ваши задачи.';
         $canonical = rtrim(url('/'), '/').'/';
-        // Keep the flying-plane OG preview (static frame + mp4) from the Jesko shell.
-        $shareImage = 'https://cdn.prod.website-files.com/68b57ef5ef86011d9b251e8e/68dbce4d905aab5a30362299_img_og.avif';
+        // Local rebranded flying-plane preview (text: «Трансфер и точка»).
+        $shareImage = url('/og-poster.png');
+        $shareVideo = url('/og.mp4');
 
         $html = preg_replace(
             '/<title>.*?<\/title>/is',
@@ -201,6 +202,8 @@ HTML;
         $html = $this->replaceMetaTag($html, 'property', 'og:description', $description);
         $html = $this->replaceMetaTag($html, 'property', 'og:image', $shareImage);
         $html = $this->replaceMetaTag($html, 'property', 'og:type', 'website');
+        $html = $this->replaceMetaTag($html, 'property', 'og:video', $shareVideo);
+        $html = $this->replaceMetaTag($html, 'property', 'og:video:secure_url', $shareVideo);
         $html = $this->replaceMetaTag($html, 'name', 'twitter:title', $title);
         $html = $this->replaceMetaTag($html, 'name', 'twitter:description', $description);
         $html = $this->replaceMetaTag($html, 'name', 'twitter:image', $shareImage);
@@ -217,7 +220,7 @@ HTML;
             $html = $this->replaceMetaTag($html, 'property', 'og:url', $canonical);
         }
 
-        // Keep og:video (flying plane). Only replace Jesko aviation JSON-LD text.
+        // Replace Jesko aviation JSON-LD text; keep og:video tags (URLs rewritten above).
         $html = preg_replace(
             '/\s*<script type="application\/ld\+json">.*?<\/script>/is',
             "\n    <script type=\"application/ld+json\">".json_encode([
