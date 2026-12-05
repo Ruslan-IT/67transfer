@@ -21,7 +21,13 @@
     @if (! empty($keywords))
         <meta name="keywords" content="{{ $keywords }}">
     @endif
-    <link rel="icon" href="{{ asset('images/badges/europe.png') }}" type="image/png">
+    {{-- Static mark is primary; animated SVG is progressive enhancement where supported. --}}
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" href="{{ asset('favicons/favicon-32x32.png') }}" type="image/png" sizes="32x32">
+    <link rel="icon" href="{{ asset('favicons/favicon-16x16.png') }}" type="image/png" sizes="16x16">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('favicon-animated.svg') }}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}" sizes="180x180">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;800&display=swap" rel="stylesheet">
@@ -46,8 +52,6 @@
     @if (request()->routeIs('home-compact-test'))
         <link rel="stylesheet" href="{{ asset('css/home-3-compact.css') }}?v={{ filemtime(public_path('css/home-3-compact.css')) }}">
     @endif
-
-    <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
 
 </head>
 <body>
