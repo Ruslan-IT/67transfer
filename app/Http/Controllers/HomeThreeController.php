@@ -16,7 +16,8 @@ class HomeThreeController extends Controller
 
         $draft = session('transfer.draft');
 
-        return response()->view('pages.home-3', [
+        // Archived copy of the pre–test-5 homepage (also kept as pages/home-3.blade.php).
+        return response()->view('pages.home-legacy', [
             'page' => $page,
             'destinations' => Destination::query()->published()->ordered()->get(),
             'title' => $page->seoTitle(),

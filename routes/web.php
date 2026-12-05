@@ -2,16 +2,27 @@
 
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\HomeCompactTestController;
+use App\Http\Controllers\HomeCompactTestFiveController;
+use App\Http\Controllers\HomeCompactTestFourController;
+use App\Http\Controllers\HomeCompactTestThreeController;
+use App\Http\Controllers\HomeCompactTestTwoController;
 use App\Http\Controllers\HomeThreeController;
 use App\Http\Controllers\HomeTwoController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', HomeThreeController::class)->name('home');
+// New Jesko/Transfer Point home (formerly /home-compact-test-5).
+Route::get('/', HomeCompactTestFiveController::class)->name('home');
+// Previous production home (HomeThree / pages.home-3), kept for rollback.
+Route::get('/home-legacy', HomeThreeController::class)->name('home-legacy');
 Route::get('/home-2', HomeTwoController::class)->name('home-2');
-Route::get('/home-3', fn () => redirect()->route('home'))->name('home-3');
+Route::get('/home-3', fn () => redirect()->route('home-legacy'))->name('home-3');
 Route::get('/home-compact-test', HomeCompactTestController::class)->name('home-compact-test');
+Route::get('/home-compact-test-2', HomeCompactTestTwoController::class)->name('home-compact-test-2');
+Route::get('/home-compact-test-3', HomeCompactTestThreeController::class)->name('home-compact-test-3');
+Route::get('/home-compact-test-4', HomeCompactTestFourController::class)->name('home-compact-test-4');
+Route::get('/home-compact-test-5', HomeCompactTestFiveController::class)->name('home-compact-test-5');
 Route::get('/home-classic', [SiteController::class, 'home'])->name('home-classic');
 Route::get('/destinations', [SiteController::class, 'destinations'])->name('destinations');
 Route::get('/information', [SiteController::class, 'information'])->name('information');

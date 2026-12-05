@@ -1,0 +1,125 @@
+/* /home-compact-test-5: transfer form inside the Jesko "cta" pop-up. */
+
+/* The fixed CTA would cover the in-page form; hide it only while that form is on screen. */
+.cta {
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+/* !important: the saved Jesko markup carries an inline visibility on .cta. */
+body.tp-form-inview:not(.tp-popup-open) .cta {
+    opacity: 0 !important;
+    visibility: hidden !important;
+}
+
+/*
+ * Slater slides [pop-up-main] in with yPercent and lifts the CTA bar by the
+ * panel height, so the panel must stay within the viewport: the modal scrolls
+ * internally instead of growing.
+ */
+.pop-up_cta_c.tp-popup {
+    left: 0;
+    right: 0;
+    /* Match #flight / TP column (1800px), was capped at 980px. */
+    width: min(var(--tp-container, var(--container, 1800px)), calc(100% - 48px));
+    margin-inline: auto;
+}
+
+.tp-popup__modal {
+    position: relative;
+    max-height: calc(100vh - 140px);
+    max-height: calc(100dvh - 140px);
+    padding: 36px 40px 40px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 24px;
+    background: var(--color-surface, #fff);
+    color: var(--color-text, #1c3557);
+    box-shadow: 0 30px 80px var(--color-form-shadow, rgba(4, 34, 72, 0.28));
+    pointer-events: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(28, 53, 87, 0.28) transparent;
+}
+
+html[data-theme="dark"] .tp-popup__modal {
+    scrollbar-color: rgba(243, 244, 246, 0.28) transparent;
+}
+
+.tp-popup__modal::-webkit-scrollbar {
+    width: 6px;
+}
+
+.tp-popup__modal::-webkit-scrollbar-thumb {
+    border-radius: 6px;
+    background: rgba(28, 53, 87, 0.28);
+}
+
+.tp-popup__head {
+    margin: 0 0 20px;
+}
+
+.tp-popup__title {
+    margin: 0;
+    color: var(--color-text, #1c3557);
+}
+
+.tp-popup .transfer-search {
+    padding: 0;
+    background: transparent;
+}
+
+.tp-popup .transfer-search__card {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.tp-popup .consent-line {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin: 16px 0;
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.tp-popup .consent-line input {
+    margin-top: 3px;
+}
+
+.tp-popup .consent-line a {
+    color: var(--color-form-link, var(--color-primary));
+}
+
+.tp-popup .consent-line__error {
+    margin: -8px 0 12px;
+    color: var(--color-danger);
+    font-size: 13px;
+}
+
+/* Holds the in-page height while the form is inside the pop-up. */
+.tp-form-placeholder {
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 767px) {
+    .pop-up_cta_c.tp-popup {
+        width: calc(100% - 16px);
+    }
+
+    .tp-popup__modal {
+        max-height: calc(100vh - 110px);
+        max-height: calc(100dvh - 110px);
+        padding: 24px 16px 20px;
+        border-radius: 18px;
+    }
+
+    .tp-popup__head {
+        margin-bottom: 14px;
+    }
+}

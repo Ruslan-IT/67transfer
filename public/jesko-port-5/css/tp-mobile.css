@@ -1,0 +1,340 @@
+/**
+ * Mobile polish for /home-compact-test-5 only.
+ * Complements Jesko + Transfer Point blocks without touching shared pages.
+ */
+
+/* Kill accidental page-level sideways scroll on phones. */
+@media screen and (max-width: 767px) {
+    html,
+    body {
+        overflow-x: clip;
+        max-width: 100%;
+    }
+
+    /* Hero titles: longer Transfer Point copy than Jesko originals. */
+    .hero-s_title-l .h2[data-char-reveal],
+    .hero-s_title-r .h2[data-char-reveal] {
+        font-size: clamp(1.45rem, 7vw, 2.4rem) !important;
+        letter-spacing: -0.05em;
+        max-width: 100%;
+    }
+
+    .hero-s_title-l,
+    .hero-s_title-r {
+        max-width: 100%;
+        overflow: hidden;
+    }
+
+    /* Factoid card: keep barcode/bg from spilling. */
+    .globe-factoid-s_card {
+        overflow: hidden;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .globe-factoid-s_card > * {
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .globe-factoid-s_card .diagram-logo {
+        white-space: normal;
+        font-size: clamp(12px, 3.6vw, 15px);
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+    }
+
+    .globe-factoid-s_card_number .h2 {
+        font-size: clamp(1.8rem, 10vw, 2.8rem) !important;
+    }
+
+    .globe-factoid-s_card_bot_desc .p7 {
+        font-size: clamp(11px, 3.2vw, 14px);
+        overflow-wrap: anywhere;
+    }
+
+    /* Form: comfortable tap targets + contain overflow. */
+    .tp-request.tp-request--jet-slot .transfer-search__control,
+    .tp-request.tp-request--jet-slot .transfer-search__picker {
+        min-height: 44px;
+    }
+
+    /* Beat desktop .transfer-search--embedded padding (higher specificity). */
+    .tp-request.tp-request--jet-slot .transfer-search--embedded .transfer-search__card,
+    .tp-request.tp-request--jet-slot .transfer-search__card {
+        padding: 14px;
+        max-width: 100%;
+        overflow-x: clip;
+        box-sizing: border-box;
+    }
+
+    .tp-request.tp-request--jet-slot .transfer-search__trip-row {
+        gap: 10px;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .tp-request.tp-request--jet-slot .transfer-search__trip {
+        min-width: 0;
+        width: 100%;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .tp-request.tp-request--jet-slot .transfer-search__trip label {
+        min-height: 44px;
+        min-width: 0;
+        padding: 8px 8px;
+        font-size: clamp(13px, 3.6vw, 15px);
+        text-align: center;
+    }
+
+    /* Negative bleed fights narrow card padding — keep return block inside. */
+    .tp-request.tp-request--jet-slot .transfer-search__return {
+        margin-left: 0;
+        margin-right: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .tp-request.tp-request--jet-slot .transfer-search__return-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        max-width: 100%;
+    }
+
+    .tp-request.tp-request--jet-slot .transfer-search__return-meta p,
+    .tp-request.tp-request--jet-slot .transfer-search__return-meta .transfer-search__text-button {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .tp-request.tp-request--jet-slot .transfer-search__text-button {
+        min-height: 44px;
+        align-items: center;
+    }
+
+    /* Let shared bottom-sheet panels use full width (override desktop max-width). */
+    .tp-request.tp-request--jet-slot .transfer-search__pop-panel {
+        min-width: 0;
+        max-width: none;
+        width: 100%;
+    }
+
+    .tp-request.tp-request--jet-slot .transfer-search__pop-panel button,
+    .tp-request.tp-request--jet-slot .transfer-search__stepper button,
+    .tp-request.tp-request--jet-slot .transfer-search__cal-day,
+    .tp-request.tp-request--jet-slot .transfer-search__time-col button,
+    .tp-request.tp-request--jet-slot .transfer-search__done {
+        min-height: 44px;
+    }
+
+    .tp-request.tp-request--jet-slot .transfer-search__submit {
+        min-height: 48px;
+        width: 100%;
+    }
+
+    .tp-request.tp-request--jet-slot .transfer-search__agree,
+    .tp-request.tp-request--jet-slot .transfer-search__consent {
+        gap: 10px;
+        align-items: flex-start;
+    }
+
+    .tp-request.tp-request--jet-slot .transfer-search__agree input[type="checkbox"],
+    .tp-request.tp-request--jet-slot .transfer-search__consent input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        margin-top: 2px;
+        flex: none;
+    }
+
+    .tp-request.tp-request--jet-slot .h3-order__points {
+        gap: 8px;
+    }
+
+    .tp-request.tp-request--jet-slot .h3-order__points li {
+        padding: 12px 14px;
+    }
+
+    .tp-request.tp-request--jet-slot .h3-order__head h1 {
+        font-size: clamp(22px, 6.5vw, 30px);
+    }
+
+    .tp-request.tp-request--jet-slot .tp-jet-form,
+    .tp-jet-form {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    /* Header tools: larger hit areas without sideways overflow. */
+    header.tp-header .theme-switch__btn {
+        width: 36px;
+        height: 36px;
+    }
+
+    header.tp-header .header__inner {
+        min-height: 72px;
+        gap: 6px;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    header.tp-header .logo {
+        min-width: 0;
+        flex: 0 1 auto;
+    }
+
+    header.tp-header .logo-img {
+        max-width: min(132px, 34vw);
+    }
+
+    header.tp-header .h3-nav-mobile {
+        margin-right: 4px;
+        flex: none;
+    }
+
+    header.tp-header .header__tools {
+        flex: none;
+        gap: 6px;
+    }
+
+    /* Home blocks / CTA */
+    .tp-home-blocks .home-process h2,
+    .tp-home-blocks .home-about h2,
+    .tp-home-blocks .home-cta h2 {
+        font-size: clamp(22px, 6vw, 28px);
+        overflow-wrap: anywhere;
+    }
+
+    .tp-home-blocks .home-cta__button {
+        min-height: 48px;
+        width: 100%;
+    }
+
+    /* Fullscreen menu: long Russian labels must not shove the arrow off. */
+    .tp-menu-overlay .menu {
+        width: min(900px, calc(100% - 32px));
+    }
+
+    .tp-menu-overlay .menu__item {
+        grid-template-columns: 36px minmax(0, 1fr) 42px;
+        gap: 8px;
+        padding: 14px 0;
+    }
+
+    .tp-menu-overlay .menu__text {
+        font-size: clamp(22px, 7vw, 40px);
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .tp-menu-overlay .menu__arrow {
+        width: 36px;
+        height: 36px;
+        flex: none;
+    }
+
+    .tp-menu-overlay .menu__item:hover {
+        padding-left: 8px;
+    }
+
+    /* Cookie banner: stay inside viewport. */
+    .cookie-banner {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+    }
+
+    .cookie-banner__card {
+        width: 100%;
+        max-width: none;
+    }
+
+    .cookie-banner__actions {
+        flex-direction: column;
+    }
+
+    .cookie-banner__actions button {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    /* Fixed Jesko CTA */
+    .btn-cta_btn {
+        min-height: 44px;
+    }
+
+    .btn-cta_btn .t7 {
+        font-size: clamp(12px, 3.4vw, 14px);
+        white-space: nowrap;
+    }
+}
+
+@media screen and (max-width: 380px) {
+    .hero-s_title-l .h2[data-char-reveal],
+    .hero-s_title-r .h2[data-char-reveal] {
+        font-size: clamp(1.25rem, 6.4vw, 1.9rem) !important;
+    }
+
+    .tp-request.tp-request--jet-slot .container {
+        width: calc(100% - 16px);
+    }
+
+    .tp-jet-form {
+        width: 100%;
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .tp-home-blocks .container,
+    .tp-site-footer .container {
+        width: min(calc(100% - 24px), var(--container, 1800px));
+    }
+
+    header.tp-header .container {
+        width: calc(100% - 16px);
+    }
+
+    header.tp-header .logo-img {
+        max-width: min(118px, 32vw);
+    }
+
+    header.tp-header .theme-switch {
+        transform: scale(0.92);
+        transform-origin: center right;
+    }
+}
+
+@media screen and (max-width: 767px) and (min-width: 481px) {
+    .hero-s_title-l .h2[data-char-reveal],
+    .hero-s_title-r .h2[data-char-reveal] {
+        font-size: clamp(1.7rem, 5.5vw, 2.8rem) !important;
+    }
+}
+
+/* Tablet bridge: avoid awkward half-desktop form grids. */
+@media screen and (max-width: 900px) {
+    .tp-request.tp-request--jet-slot .h3-order__inner {
+        grid-template-columns: 1fr;
+    }
+
+    .globe-factoid-s_card {
+        overflow: hidden;
+        max-width: 100%;
+    }
+
+    .tp-request.tp-request--jet-slot .transfer-search--embedded .transfer-search__card,
+    .tp-request.tp-request--jet-slot .transfer-search__card {
+        max-width: 100%;
+    }
+
+    .tp-home-blocks .home-process__grid,
+    .tp-home-blocks .home-about__grid {
+        gap: clamp(16px, 3vw, 28px);
+    }
+}

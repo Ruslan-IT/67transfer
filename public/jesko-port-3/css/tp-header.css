@@ -1,0 +1,594 @@
+/* Transfer Point header — isolated for /home-compact-test-3.
+   Scoped to header.tp-header / .menu-overlay so Jesko .header styles do not win. */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+:root,
+[data-theme="light"] {
+    color-scheme: light;
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-secondary: #f4f4f4;
+    --color-text: #1C3557;
+    --color-text-secondary: #666666;
+    --color-border: rgba(17, 17, 17, 0.16);
+    --color-primary: #1745d1;
+    --color-header-bg: #ffffff;
+    --color-theme-switch-bg: #f2f2f2;
+    --color-theme-switch-active: #ffffff;
+    --color-accent: #ffd21c;
+    --color-on-accent: #111111;
+    --color-button-bg: #111111;
+    --color-button-text: #ffffff;
+    --color-overlay: #111111;
+    --color-overlay-text: #ffffff;
+    --color-overlay-muted: #777777;
+    --color-overlay-line: rgba(255, 255, 255, 0.2);
+    --color-shadow: rgba(17, 17, 17, 0.08);
+    --yellow: var(--color-accent);
+    --container: 1540px;
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+    --color-bg: #121418;
+    --color-surface: #1c2129;
+    --color-surface-secondary: #171b22;
+    --color-text: #f3f4f6;
+    --color-text-secondary: #b0b6c0;
+    --color-border: rgba(255, 255, 255, 0.14);
+    --color-primary: #8ea4ff;
+    --color-header-bg: #161a21;
+    --color-theme-switch-bg: #2a303a;
+    --color-theme-switch-active: #3d4654;
+    --color-accent: #ffd21c;
+    --color-on-accent: #111111;
+    --color-button-bg: #f3f4f6;
+    --color-button-text: #121418;
+    --color-overlay: #0e1116;
+    --color-overlay-text: #f3f4f6;
+    --color-overlay-muted: #9aa3b2;
+    --color-overlay-line: rgba(255, 255, 255, 0.16);
+    --color-shadow: rgba(0, 0, 0, 0.35);
+    --yellow: var(--color-accent);
+}
+
+/* Hide original Jesko header only on this page copy. */
+.header.theme_on-color,
+.header[theme] {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    height: 0 !important;
+    overflow: hidden !important;
+}
+
+header.tp-header {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    left: 0 !important;
+    inset: auto !important;
+    z-index: 110 !important;
+    width: 100%;
+    background: transparent !important;
+    border-bottom: 1px solid transparent !important;
+    font-family: Inter, sans-serif;
+    color: var(--color-text);
+    box-sizing: border-box;
+}
+
+header.tp-header *,
+header.tp-header *::before,
+header.tp-header *::after {
+    box-sizing: border-box;
+}
+
+header.tp-header a {
+    color: inherit;
+    text-decoration: none;
+}
+
+header.tp-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--color-header-bg) 78%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
+    backdrop-filter: blur(14px) saturate(1.05);
+    -webkit-backdrop-filter: blur(14px) saturate(1.05);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
+header.tp-header.is-solid::before {
+    opacity: 1;
+}
+
+header.tp-header > * {
+    position: relative;
+    z-index: 1;
+}
+
+header.tp-header .container {
+    width: min(calc(100% - 48px), var(--container));
+    margin-inline: auto;
+}
+
+header.tp-header .header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 88px;
+}
+
+header.tp-header .logo {
+    display: flex;
+    flex-direction: column;
+    line-height: 0.9;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    position: relative;
+    z-index: 30;
+}
+
+header.tp-header .logo-img {
+    max-width: 220px;
+    height: auto;
+    display: block;
+}
+
+header.tp-header .header__tools {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: none;
+}
+
+header.tp-header .h3-nav {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: clamp(20px, 2.6vw, 40px);
+    margin-right: clamp(18px, 2.4vw, 36px);
+    margin-left: auto;
+}
+
+header.tp-header .h3-nav__link {
+    position: relative;
+    padding: 8px 0;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    white-space: nowrap;
+    font-family: Inter, sans-serif;
+}
+
+header.tp-header.is-solid .h3-nav__link {
+    color: var(--color-text);
+    transition: color 0.35s ease;
+}
+
+header.tp-header .h3-nav__link::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 2px;
+    left: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+    transition: transform 0.3s ease;
+}
+
+header.tp-header .h3-nav__link:hover::after,
+header.tp-header .h3-nav__link:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: 0 50%;
+}
+
+header.tp-header .h3-nav-mobile {
+    display: none;
+    position: relative;
+    flex: none;
+    margin-right: 8px;
+    margin-left: auto;
+}
+
+header.tp-header .h3-nav-mobile__toggle {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+    list-style: none;
+}
+
+header.tp-header .h3-nav-mobile__toggle::-webkit-details-marker {
+    display: none;
+}
+
+header.tp-header .h3-nav-mobile__toggle svg {
+    width: 20px;
+    height: 20px;
+}
+
+header.tp-header .h3-nav-mobile[open] .h3-nav-mobile__toggle {
+    background: var(--color-surface-secondary);
+}
+
+header.tp-header .h3-nav-mobile__panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    display: grid;
+    min-width: 220px;
+    padding: 8px;
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: 0 18px 40px rgba(12, 28, 48, 0.16);
+}
+
+header.tp-header .h3-nav-mobile__panel a {
+    padding: 12px 14px;
+    border-radius: 10px;
+    color: var(--color-text);
+    font-size: 16px;
+    font-weight: 500;
+    white-space: nowrap;
+    font-family: Inter, sans-serif;
+}
+
+header.tp-header .h3-nav-mobile__panel a:hover,
+header.tp-header .h3-nav-mobile__panel a:focus-visible {
+    background: var(--color-surface-secondary);
+}
+
+header.tp-header .theme-switch {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 3px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-theme-switch-bg);
+}
+
+header.tp-header .theme-switch__thumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    border-radius: 999px;
+    background: var(--color-theme-switch-active);
+    box-shadow: 0 1px 2px var(--color-shadow);
+    transition: transform 0.25s ease;
+}
+
+html[data-theme="dark"] header.tp-header .theme-switch__thumb {
+    transform: translateX(100%);
+}
+
+header.tp-header .theme-switch__btn {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    padding: 0;
+}
+
+header.tp-header .theme-switch__btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+html[data-theme="light"] header.tp-header .theme-switch__btn[data-theme-choice="light"],
+html[data-theme="dark"] header.tp-header .theme-switch__btn[data-theme-choice="dark"],
+html:not([data-theme]) header.tp-header .theme-switch__btn[data-theme-choice="light"] {
+    color: var(--color-text);
+}
+
+header.tp-header .theme-switch__btn:hover {
+    color: var(--color-text);
+}
+
+header.tp-header .theme-switch__btn:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+header.tp-header .menu-button {
+    width: 58px;
+    height: 58px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 7px;
+    transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+    padding: 0;
+}
+
+header.tp-header .menu-button span {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: var(--color-text);
+    transition: transform 0.3s ease;
+}
+
+header.tp-header .menu-button:hover {
+    background: var(--color-button-bg);
+    transform: rotate(5deg);
+}
+
+header.tp-header .menu-button:hover span {
+    background: var(--color-button-text);
+}
+
+/* Fullscreen menu overlay — above Jesko CTA/preloader chrome. */
+.tp-menu-overlay.menu-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    background: var(--color-overlay);
+    color: var(--color-overlay-text);
+    visibility: hidden;
+    opacity: 0;
+    clip-path: circle(0% at calc(100% - 50px) 50px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    font-family: Inter, sans-serif;
+    transition:
+        clip-path 0.7s cubic-bezier(0.77, 0, 0.18, 1),
+        opacity 0.3s ease,
+        visibility 0.7s;
+}
+
+.tp-menu-overlay.menu-overlay.active {
+    visibility: visible;
+    opacity: 1;
+    clip-path: circle(150% at calc(100% - 50px) 50px);
+}
+
+.tp-menu-overlay .menu-overlay__top {
+    position: absolute;
+    top: 34px;
+    left: 0;
+    width: 100%;
+    padding-left: max(40px, calc((100% - var(--container)) / 2));
+    padding-right: max(40px, calc((100% - var(--container)) / 2));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.tp-menu-overlay .logo--menu {
+    display: flex;
+    flex-direction: column;
+    line-height: 0.9;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    color: var(--color-overlay-text);
+    text-decoration: none;
+}
+
+.tp-menu-overlay .logo__transfer {
+    font-size: 18px;
+}
+
+.tp-menu-overlay .logo__country {
+    font-size: 11px;
+    margin-top: 5px;
+    letter-spacing: 0.04em;
+}
+
+.tp-menu-overlay .menu-close {
+    width: 58px;
+    height: 58px;
+    border: 1px solid var(--color-overlay-line);
+    background: transparent;
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s ease, transform 0.3s ease;
+    padding: 0;
+}
+
+.tp-menu-overlay .menu-close span {
+    position: absolute;
+    width: 22px;
+    height: 2px;
+    background: var(--color-overlay-text);
+}
+
+.tp-menu-overlay .menu-close span:first-child {
+    transform: rotate(45deg);
+}
+
+.tp-menu-overlay .menu-close span:last-child {
+    transform: rotate(-45deg);
+}
+
+.tp-menu-overlay .menu-close:hover {
+    background: var(--color-overlay-text);
+    transform: rotate(90deg);
+}
+
+.tp-menu-overlay .menu-close:hover span {
+    background: var(--color-overlay);
+}
+
+.tp-menu-overlay .menu {
+    position: absolute;
+    background: transparent;
+    color: inherit;
+    left: 50%;
+    top: 40%;
+    transform: translate(-50%, -50%);
+    width: min(900px, 80%);
+    display: flex;
+    flex-direction: column;
+}
+
+.tp-menu-overlay .menu__item {
+    display: grid;
+    grid-template-columns: 70px 1fr 50px;
+    align-items: center;
+    padding: 17px 0;
+    border-bottom: 1px solid var(--color-overlay-line);
+    color: inherit;
+    text-decoration: none;
+    transition: padding 0.4s ease, color 0.4s ease;
+}
+
+.tp-menu-overlay .menu__number {
+    font-size: 11px;
+    color: var(--color-overlay-muted);
+    font-weight: 500;
+}
+
+.tp-menu-overlay .menu__text {
+    font-size: clamp(32px, 5vw, 70px);
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    text-transform: uppercase;
+}
+
+.tp-menu-overlay .menu__arrow {
+    justify-self: end;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--color-overlay-line);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+
+.tp-menu-overlay .menu__item:hover {
+    padding-left: 20px;
+    color: var(--yellow);
+}
+
+.tp-menu-overlay .menu__item:hover .menu__arrow {
+    background: var(--yellow);
+    color: var(--color-on-accent);
+    transform: rotate(45deg);
+}
+
+.tp-menu-overlay .menu-overlay__bottom {
+    position: absolute;
+    bottom: 30px;
+    left: 0;
+    width: 100%;
+    padding-left: max(40px, calc((100% - var(--container)) / 2));
+    padding-right: max(40px, calc((100% - var(--container)) / 2));
+    display: flex;
+    justify-content: space-between;
+    color: var(--color-overlay-muted);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+}
+
+body.tp-menu-open {
+    overflow: hidden;
+}
+
+@media (max-width: 1100px) {
+    header.tp-header .container {
+        width: min(calc(100% - 50px), var(--container));
+    }
+}
+
+@media (max-width: 980px) {
+    header.tp-header .h3-nav {
+        display: none;
+    }
+
+    header.tp-header .h3-nav-mobile {
+        display: block;
+    }
+}
+
+@media (max-width: 767px) {
+    header.tp-header .container {
+        width: calc(100% - 32px);
+    }
+
+    header.tp-header .header__tools {
+        gap: 8px;
+    }
+
+    header.tp-header .logo-img {
+        max-width: min(150px, 42vw);
+    }
+
+    header.tp-header .menu-button {
+        width: 48px;
+        height: 48px;
+    }
+
+    .tp-menu-overlay .logo__transfer {
+        font-size: 15px;
+    }
+
+    .tp-menu-overlay .logo__country {
+        font-size: 9px;
+    }
+
+    .tp-menu-overlay .menu-close {
+        width: 48px;
+        height: 48px;
+    }
+
+    .tp-menu-overlay .menu-overlay__top,
+    .tp-menu-overlay .menu-overlay__bottom {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    header.tp-header .logo-img {
+        max-width: min(136px, 36vw);
+    }
+
+    header.tp-header .h3-nav-mobile {
+        margin-right: 0;
+    }
+
+    header.tp-header .h3-nav-mobile__toggle {
+        width: 44px;
+        height: 44px;
+    }
+}

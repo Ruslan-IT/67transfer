@@ -1,0 +1,63 @@
+/**
+ * How / About / CTA from the main homepage on /home-compact-test-5.
+ * Reuses /css/home.css component rules; tokens mirror .h3-home-blocks from home-3.css.
+ * Scoped so Jesko .container padding does not break the Transfer Point column.
+ */
+
+.tp-home-blocks.h3-home-blocks {
+    --container: 1800px;
+    --home-ink: #213650;
+    --home-sand: #efe7dc;
+    --home-paper: #fffdfa;
+    --home-muted: #54677b;
+    --home-line: #d8dfe5;
+    --home-cta-hover: #1a2b40;
+    position: relative;
+    z-index: 4;
+    color: var(--home-ink);
+    background: var(--home-paper);
+    font-family: Inter, "GT America Extended", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+html[data-theme="dark"] .tp-home-blocks.h3-home-blocks {
+    --home-ink: var(--color-text, #f3f4f6);
+    --home-sand: var(--color-form-bg, #16130f);
+    --home-paper: var(--color-surface, #1c2129);
+    --home-muted: var(--color-text-secondary, #b0b6c0);
+    --home-line: var(--color-border, rgba(255, 255, 255, 0.14));
+    --home-cta-hover: var(--color-button-hover, #ffffff);
+}
+
+/* Jesko .container only sets side padding; restore TP width/centering. */
+.tp-home-blocks .container {
+    width: min(calc(100% - 48px), var(--container));
+    max-width: none;
+    margin-inline: auto;
+    padding-left: 0;
+    padding-right: 0;
+    box-sizing: border-box;
+}
+
+@media (max-width: 760px) {
+    .tp-home-blocks .container {
+        width: min(calc(100% - 32px), var(--container));
+    }
+}
+
+/* Keep section headings readable against Jesko global h2/h3 resets. */
+.tp-home-blocks .home-process h2,
+.tp-home-blocks .home-about h2,
+.tp-home-blocks .home-cta h2 {
+    font-family: Inter, "GT America Extended", Arial, sans-serif;
+    text-transform: none;
+}
+
+.tp-home-blocks .home-process h3 {
+    font-family: Inter, "GT America Extended", Arial, sans-serif;
+    text-transform: none;
+}
+
+.tp-home-blocks a.home-cta__button {
+    text-decoration: none;
+}

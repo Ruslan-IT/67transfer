@@ -1,0 +1,277 @@
+/**
+ * Site footer + cookie UI for /home-compact-test-5.
+ * Pair with /css/home-footer.css (linked separately from the controller).
+ * Scopes layout so Jesko .container rules do not break the main-site footer.
+ */
+
+.tp-site-footer {
+    --container: 1800px;
+    --color-link-hover: #ffd21c;
+    --home-footer-bg: #213650;
+    --home-footer-fg: #efe7dc;
+    --home-footer-muted: #c0c9d1;
+    --home-footer-line: #586b7e;
+    position: relative;
+    z-index: 5;
+    font-family: Inter, "GT America Extended", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Follow site dark tokens (root --home-footer-* alone do not pierce these locals). */
+html[data-theme="dark"] .tp-site-footer {
+    --home-footer-bg: var(--color-overlay, #0e1116);
+    --home-footer-fg: var(--color-overlay-text, #f3f4f6);
+    --home-footer-muted: var(--color-overlay-muted, #9aa3b2);
+    --home-footer-line: var(--color-overlay-line, rgba(255, 255, 255, 0.16));
+}
+
+/* Jesko .container only sets side padding; restore main-site width/centering inside footer. */
+.tp-site-footer .container {
+    width: min(calc(100% - 48px), var(--container));
+    max-width: none;
+    margin-inline: auto;
+    padding-left: 0;
+    padding-right: 0;
+    box-sizing: border-box;
+}
+
+@media (max-width: 760px) {
+    .tp-site-footer .container {
+        width: min(calc(100% - 32px), var(--container));
+    }
+}
+
+/* Cookie tokens — follow Transfer Point data-theme, same storage as the rest of the site. */
+html:not([data-theme="dark"]) {
+    --tp-cookie-border: #d7dde5;
+    --tp-cookie-card: #ffffff;
+    --tp-cookie-text: #1b2430;
+    --tp-cookie-text-secondary: #5b6775;
+    --tp-cookie-shadow: rgba(17, 24, 39, 0.18);
+    --tp-cookie-backdrop: rgba(17, 24, 39, 0.45);
+    --tp-cookie-button-bg: #213650;
+    --tp-cookie-button-text: #efe7dc;
+}
+
+html[data-theme="dark"] {
+    --tp-cookie-border: rgba(255, 255, 255, 0.16);
+    --tp-cookie-card: #1c2129;
+    --tp-cookie-text: #f3f4f6;
+    --tp-cookie-text-secondary: #b0b6c0;
+    --tp-cookie-shadow: rgba(0, 0, 0, 0.45);
+    --tp-cookie-backdrop: rgba(0, 0, 0, 0.62);
+    --tp-cookie-button-bg: #f3f4f6;
+    --tp-cookie-button-text: #121418;
+}
+
+.cookie-banner {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    /* Above Jesko sticky CTA (z-index: 1000), below TP mobile menu (10050). */
+    z-index: 1010;
+    display: flex;
+    justify-content: flex-end;
+    pointer-events: none;
+    font-family: Inter, "GT America Extended", Arial, sans-serif;
+}
+
+.cookie-banner[hidden],
+.cookie-panel[hidden] {
+    display: none !important;
+}
+
+.cookie-banner__card {
+    width: min(440px, 100%);
+    padding: 20px 22px;
+    border: 1px solid var(--tp-cookie-border);
+    border-radius: 16px;
+    background: var(--tp-cookie-card);
+    color: var(--tp-cookie-text);
+    box-shadow: 0 12px 40px var(--tp-cookie-shadow);
+    pointer-events: auto;
+}
+
+.cookie-banner__card > p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.cookie-banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.cookie-banner button,
+.cookie-panel button {
+    border: 1px solid var(--tp-cookie-border);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    padding: 10px 16px;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.cookie-banner__primary {
+    background: var(--tp-cookie-button-bg) !important;
+    color: var(--tp-cookie-button-text) !important;
+    border-color: transparent !important;
+}
+
+body.cookie-open {
+    overflow: hidden;
+}
+
+.cookie-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 1020;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    box-sizing: border-box;
+    font-family: Inter, "GT America Extended", Arial, sans-serif;
+}
+
+.cookie-panel__backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--tp-cookie-backdrop);
+}
+
+.cookie-panel__dialog {
+    position: relative;
+    z-index: 1;
+    width: min(480px, 100%);
+    max-height: min(90vh, 680px);
+    margin: 0;
+    padding: 28px 28px 24px;
+    overflow-y: auto;
+    border: 1px solid var(--tp-cookie-border);
+    border-radius: 18px;
+    background: var(--tp-cookie-card);
+    color: var(--tp-cookie-text);
+    box-shadow: 0 18px 48px var(--tp-cookie-shadow);
+    box-sizing: border-box;
+}
+
+.cookie-panel__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.cookie-panel__head h2 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.25;
+    color: var(--tp-cookie-text);
+}
+
+.cookie-panel__close {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 999px;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.cookie-panel__intro {
+    margin: 14px 0 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--tp-cookie-text-secondary);
+}
+
+.cookie-panel__choices {
+    margin: 20px 0 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+}
+
+.cookie-choice {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin: 0;
+    padding: 16px 0;
+    border-top: 1px solid var(--tp-cookie-border);
+    cursor: pointer;
+}
+
+.cookie-choice:first-child {
+    border-top: 0;
+    padding-top: 4px;
+}
+
+.cookie-choice input {
+    margin-top: 4px;
+    flex: 0 0 auto;
+}
+
+.cookie-choice strong {
+    display: block;
+    font-size: 15px;
+    line-height: 1.35;
+}
+
+.cookie-choice small {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--tp-cookie-text-secondary);
+}
+
+.cookie-panel__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.cookie-panel__actions .cookie-banner__primary {
+    width: 100%;
+    justify-content: center;
+}
+
+@media (max-width: 700px) {
+    .cookie-banner {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+    }
+
+    .cookie-banner__card {
+        width: 100%;
+        padding: 18px;
+    }
+
+    .cookie-panel {
+        align-items: flex-end;
+        padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+    }
+
+    .cookie-panel__dialog {
+        width: 100%;
+        max-height: min(88vh, 720px);
+        padding: 22px 20px 18px;
+        border-radius: 18px 18px 14px 14px;
+    }
+
+    .cookie-panel__head h2 {
+        font-size: 20px;
+    }
+}

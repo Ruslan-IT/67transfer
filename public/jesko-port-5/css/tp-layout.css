@@ -1,0 +1,25 @@
+/**
+ * Page content width for /home-compact-test-5 only.
+ *
+ * Jesko .container has side padding but no max-width (ultra-wide stretch).
+ * TP header/footer use --container. Keep them aligned at 1800px content width:
+ * max-width = content + left/right Jesko gutters (border-box).
+ */
+:root {
+    --tp-container: 1800px;
+}
+
+/* Do not target .tp-request .container — it lives inside the jet-slot card. */
+section.section > .container {
+    width: 100%;
+    max-width: calc(var(--tp-container) + 2 * var(--_margins---m-96, 6em));
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+}
+
+@media screen and (max-width: 991px) {
+    section.section > .container {
+        max-width: calc(var(--tp-container) + 2 * var(--_margins---m-36, 2.25em));
+    }
+}

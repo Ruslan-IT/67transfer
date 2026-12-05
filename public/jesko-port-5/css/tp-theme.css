@@ -1,0 +1,151 @@
+/**
+ * Dark theme bridge for /home-compact-test-5.
+ * Uses the site-wide html[data-theme] + localStorage("transfer-theme") mechanism.
+ * Remaps Jesko Webflow color tokens so the cream page canvas follows TP dark mode.
+ */
+
+/* Page canvas: cream → dark surface, brown text → light text.
+   Keep base-0 light (white) so .text-light on hero imagery stays readable. */
+html[data-theme="dark"] {
+    --_colors---base-100--100: #121418;
+    --_colors---base-1000--100: #f3f4f6;
+    --_colors---base-0--100: #ffffff;
+    --_colors---base-1000--30: rgba(243, 244, 246, 0.48);
+    --_colors---base-1000--10: rgba(243, 244, 246, 0.14);
+    --_colors---base-1000--20: rgba(243, 244, 246, 0.22);
+    --_colors---base-500--100: #9aa3b2;
+    --_colors---base-0--25: rgba(255, 255, 255, 0.25);
+    --_colors---base-0--15: rgba(255, 255, 255, 0.15);
+    --_colors---base-0--40: rgba(255, 255, 255, 0.4);
+}
+
+/* Section-level Jesko themes re-declare the same tokens — override them too. */
+html[data-theme="dark"] .theme_on-light,
+html[data-theme="dark"] .theme_on-color {
+    --_colors---base-100--100: #121418;
+    --_colors---base-1000--100: #f3f4f6;
+    --_colors---base-0--100: #ffffff;
+    --_colors---base-1000--30: rgba(243, 244, 246, 0.48);
+    --_colors---base-1000--10: rgba(243, 244, 246, 0.14);
+    --_colors---base-1000--20: rgba(243, 244, 246, 0.22);
+    --_colors---base-500--100: #9aa3b2;
+    --_colors---base-0--25: rgba(18, 20, 24, 0.45);
+    --_colors---base-0--15: rgba(18, 20, 24, 0.2);
+    --_colors---base-0--40: rgba(18, 20, 24, 0.55);
+}
+
+html[data-theme="dark"] body {
+    background-color: var(--_colors---base-100--100);
+    color: var(--_colors---base-1000--100);
+}
+
+/* FAQ accordion (+ / − icons) inherits page text; keep strokes readable. */
+html[data-theme="dark"] #questions .benefits-card_btn svg,
+html[data-theme="dark"] #questions .benefits-card_btn path {
+    stroke: currentColor;
+    color: var(--_colors---base-1000--100);
+}
+
+html[data-theme="dark"] #questions .line-h {
+    background-color: var(--_colors---base-1000--10);
+}
+
+/* Jet-slot order block: keep contrast when page canvas goes dark. */
+html[data-theme="dark"] .tp-request--jet-slot.h3-order {
+    background: linear-gradient(
+        180deg,
+        rgba(14, 17, 22, 0.88) 0%,
+        rgba(18, 22, 30, 0.94) 100%
+    );
+}
+
+html[data-theme="dark"] .tp-request .h3-order__points li {
+    border-color: rgba(255, 255, 255, 0.18);
+    background: rgba(28, 33, 41, 0.55);
+}
+
+/* Form alerts: keep #000 on tinted chips in dark mode (inherited light text was unreadable). */
+html[data-theme="dark"] .tp-request .transfer-search__alert {
+    color: #000;
+}
+
+html[data-theme="dark"] .tp-request .transfer-search__alert--warn {
+    background: #fff6d8;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme="dark"] .tp-request .transfer-search__alert--error {
+    background: #fdecec;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme="dark"] .tp-request .transfer-search__alert--ok {
+    background: #eef5ea;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* Longer hero titles than Jesko originals — keep them from overflowing on small screens. */
+@media screen and (max-width: 991px) {
+    .hero-s_title-l .h2[data-char-reveal],
+    .hero-s_title-r .h2[data-char-reveal] {
+        font-size: clamp(1.55rem, 7.4vw, 2.8rem) !important;
+        letter-spacing: -0.05em;
+    }
+}
+
+/*
+ * Fixed CTA pill: bg uses --_colors---base-0--100 (white).
+ * In dark mode page text becomes light, so label/icon vanish on the white pill.
+ */
+html[data-theme="dark"] .btn-cta_btn,
+html[data-theme="dark"] .btn-cta_btn-icon,
+html[data-theme="dark"] .btn-cta-close .btn-cta_btn,
+html[data-theme="dark"] .btn-cta-close .btn-cta_btn-icon {
+    color: #121418;
+}
+
+html[data-theme="dark"] .btn-cta_btn .t7,
+html[data-theme="dark"] .btn-cta_btn-icon svg {
+    color: #121418;
+}
+
+/* Globe factoid card: decorative .card_bg is wider than the content box. */
+.globe-factoid-s_card {
+    overflow: hidden;
+    max-width: 100%;
+}
+
+.globe-factoid-s_card .card_c {
+    padding: 5px;
+    box-sizing: border-box;
+}
+
+/* Globe factoid card: Russian Transfers.ru copy fits without overflow. */
+.globe-factoid-s_card_bot_desc .p7 {
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+/* Brand wordmark instead of Jesko SVG mark. */
+.globe-factoid-s_card .diagram-logo {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    font-family: Inter, "GT America Extended", Arial, sans-serif;
+    font-size: clamp(14px, 1.1vw, 18px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: currentColor;
+    white-space: nowrap;
+}
+
+@media screen and (max-width: 991px) {
+    .globe-factoid-s_card_bot_desc .p7 {
+        font-size: 0.92em;
+    }
+
+    .globe-factoid-s_card .diagram-logo {
+        white-space: normal;
+    }
+}

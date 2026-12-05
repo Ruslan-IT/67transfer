@@ -1,0 +1,23 @@
+/**
+ * FAQ on /home-compact-test-5 only.
+ *
+ * Original Jesko benefits shell uses a fixed desktop height:
+ *   .benefits-s { height: var(--_special-units---100vh); }
+ * That fitted ~4 short benefit rows. The Laravel FAQ has more/longer
+ * items, so content overflowed the 100vh box and painted over #data.
+ * Mobile already had height:auto (@media max-width:991px).
+ */
+#questions .benefits-s {
+  height: auto;
+  min-height: var(--_special-units---100vh, 100vh);
+}
+
+/* Keep the media column stretched to the grown content column. */
+#questions .benefits-s .grid.fill {
+  align-items: stretch;
+}
+
+#questions .benefits-s_media {
+  min-height: 100%;
+  align-self: stretch;
+}
