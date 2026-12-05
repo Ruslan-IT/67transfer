@@ -19,15 +19,16 @@ body.tp-form-inview:not(.tp-popup-open) .cta {
 .pop-up_cta_c.tp-popup {
     left: 0;
     right: 0;
-    /* Match #flight / TP column (1800px), was capped at 980px. */
-    width: min(var(--tp-container, var(--container, 1800px)), calc(100% - 48px));
+    /* Slightly narrower than the full TP column so the panel reads as a dialog. */
+    width: min(1320px, calc(100% - 72px));
     margin-inline: auto;
 }
 
 .tp-popup__modal {
     position: relative;
-    max-height: calc(100vh - 140px);
-    max-height: calc(100dvh - 140px);
+    /* Taller usable area: less top/bottom chrome reserved for CTA + close. */
+    max-height: calc(100vh - 96px);
+    max-height: calc(100dvh - 96px);
     padding: 36px 40px 40px;
     overflow-x: hidden;
     overflow-y: auto;
@@ -39,6 +40,16 @@ body.tp-form-inview:not(.tp-popup-open) .cta {
     pointer-events: auto;
     scrollbar-width: thin;
     scrollbar-color: rgba(28, 53, 87, 0.28) transparent;
+}
+
+/* Nudge the CTA close control up when the form pop-up is open. */
+body.tp-popup-open .btn-cta-close_c {
+    transform: translateY(-14px);
+}
+
+/* Slightly tighter gap under the panel → more height for the form. */
+.pop-up_cta_c.tp-popup > .unit-36 {
+    height: 20px;
 }
 
 html[data-theme="dark"] .tp-popup__modal {
@@ -83,7 +94,7 @@ html[data-theme="dark"] .tp-popup__modal {
     align-items: flex-start;
     margin: 16px 0;
     color: var(--ink);
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.45;
 }
 
@@ -98,7 +109,84 @@ html[data-theme="dark"] .tp-popup__modal {
 .tp-popup .consent-line__error {
     margin: -8px 0 12px;
     color: var(--color-danger);
-    font-size: 13px;
+    font-size: 15px;
+}
+
+/* Same 15px floor as in-page form when the enquiry form is moved into the CTA popup. */
+.tp-popup .transfer-search__trip-caption,
+.tp-popup .transfer-search__helper,
+.tp-popup .transfer-search__submit-note,
+.tp-popup .transfer-search__free,
+.tp-popup .transfer-search__note,
+.tp-popup .transfer-search__stepper-hint,
+.tp-popup .transfer-search__step-label,
+.tp-popup .transfer-search__label,
+.tp-popup .transfer-search__field-error,
+.tp-popup .transfer-search__cal-weekday,
+.tp-popup .transfer-search__consent .consent-line,
+.tp-popup .transfer-search__suggestion-meta,
+.tp-popup .transfer-search__suggestion-status,
+.tp-popup .transfer-search__section-title,
+.tp-popup .transfer-search__return-party-title,
+.tp-popup .transfer-search__text-button,
+.tp-popup .transfer-search__wishes .transfer-search__pop-trigger,
+.tp-popup .transfer-search__choice label,
+.tp-popup .transfer-search__checkline,
+.tp-popup .transfer-search__detail,
+.tp-popup .transfer-search__ages label,
+.tp-popup .transfer-search__suggestion-title,
+.tp-popup .transfer-search__review,
+.tp-popup .transfer-search__success p,
+.tp-popup .transfer-search__alert,
+.tp-popup .transfer-search__input,
+.tp-popup .transfer-search__picker,
+.tp-popup .transfer-search__picker-value,
+.tp-popup .transfer-search__detail input,
+.tp-popup .transfer-search__detail select,
+.tp-popup .transfer-search__detail textarea,
+.tp-popup .transfer-search__ages select,
+.tp-popup .transfer-search__ages input,
+.tp-popup .transfer-search__time-col button,
+.tp-popup .transfer-search__cal-day,
+.tp-popup .transfer-search__done,
+.tp-popup .transfer-search__stepper-label,
+.tp-popup .transfer-search__stepper [data-count],
+.tp-popup .transfer-search__panel-head p,
+.tp-popup .transfer-search__return-meta {
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.tp-popup .transfer-search__return-meta {
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.tp-popup .transfer-search__return-meta p[data-return-summary] {
+    flex: 1 1 12rem;
+    min-width: 0;
+    margin: 0;
+    font-size: clamp(15px, 3.6vw, 16px);
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+@media (max-width: 767px) {
+    .tp-popup .transfer-search__return-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        max-width: 100%;
+    }
+
+    .tp-popup .transfer-search__return-meta p[data-return-summary],
+    .tp-popup .transfer-search__return-meta .transfer-search__text-button {
+        width: 100%;
+        max-width: 100%;
+        white-space: normal;
+    }
 }
 
 /* Holds the in-page height while the form is inside the pop-up. */
@@ -109,14 +197,18 @@ html[data-theme="dark"] .tp-popup__modal {
 
 @media (max-width: 767px) {
     .pop-up_cta_c.tp-popup {
-        width: calc(100% - 16px);
+        width: calc(100% - 20px);
     }
 
     .tp-popup__modal {
-        max-height: calc(100vh - 110px);
-        max-height: calc(100dvh - 110px);
+        max-height: calc(100vh - 84px);
+        max-height: calc(100dvh - 84px);
         padding: 24px 16px 20px;
         border-radius: 18px;
+    }
+
+    body.tp-popup-open .btn-cta-close_c {
+        transform: translateY(-10px);
     }
 
     .tp-popup__head {

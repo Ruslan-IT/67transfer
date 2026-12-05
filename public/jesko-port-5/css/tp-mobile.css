@@ -49,7 +49,7 @@
     }
 
     .globe-factoid-s_card_bot_desc .p7 {
-        font-size: clamp(11px, 3.2vw, 14px);
+        font-size: 20px;
         overflow-wrap: anywhere;
     }
 
@@ -85,7 +85,7 @@
         min-height: 44px;
         min-width: 0;
         padding: 8px 8px;
-        font-size: clamp(13px, 3.6vw, 15px);
+        font-size: 15px;
         text-align: center;
     }
 

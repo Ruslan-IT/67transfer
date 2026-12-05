@@ -23,3 +23,31 @@ section.section > .container {
         max-width: calc(var(--tp-container) + 2 * var(--_margins---m-36, 2.25em));
     }
 }
+
+/* Hero left caption: hide the decorative divider under the side text. */
+.hero-s_bot_desc .line-divider-w {
+    display: none !important;
+}
+
+/*
+ * Ordinary Jesko body copy on the homepage (not form, not footer, not CTA pill).
+ * .p7 / .t7 default to sub-20px em sizes on many viewports.
+ */
+.about-s .p7,
+.spec-s_right_top_desc_w .p7,
+.globe-factoid-s_card_bot_desc .p7,
+.globe-s_title .p7,
+.hero-s_bot_desc_title .p5 {
+    font-size: max(20px, 1em);
+    line-height: 1.45;
+}
+
+.globe-factoid-s_card_bot_desc .p7 {
+    font-size: 20px;
+}
+
+@media screen and (max-width: 991px) {
+    .globe-factoid-s_card_bot_desc .p7 {
+        font-size: 20px;
+    }
+}

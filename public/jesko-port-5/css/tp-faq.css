@@ -21,3 +21,15 @@
   min-height: 100%;
   align-self: stretch;
 }
+
+/* FAQ answers/kickers use Jesko .p7 (~0.833em) — lift ordinary copy to ≥ 20px. */
+#questions .benefits-card_desc_w .p7,
+#questions .benefits-s_content_title_label .p7 {
+  font-size: 20px;
+  line-height: 1.45;
+}
+
+#questions .benefits-card_header .p5 {
+  font-size: clamp(20px, 2.2vw, 28px);
+  line-height: 1.3;
+}

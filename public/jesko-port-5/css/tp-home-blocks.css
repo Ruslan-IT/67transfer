@@ -61,3 +61,38 @@ html[data-theme="dark"] .tp-home-blocks.h3-home-blocks {
 .tp-home-blocks a.home-cta__button {
     text-decoration: none;
 }
+
+/*
+ * Homepage body copy floor: ordinary text ≥ 20px.
+ * Headings stay larger; CTA button size is left as designed.
+ */
+.tp-home-blocks .home-process__steps p,
+.tp-home-blocks .home-process__note,
+.tp-home-blocks .home-about__grid p,
+.tp-home-blocks .home-about__facts,
+.tp-home-blocks .home-faq details p,
+.tp-home-blocks .home-faq summary,
+.tp-home-blocks .home-cta__row p:last-child {
+    font-size: 20px;
+    line-height: 1.5;
+}
+
+.tp-home-blocks .home-process__steps h3 {
+    font-size: clamp(20px, 2vw, 24px);
+}
+
+.tp-home-blocks .home-process__num {
+    font-size: 15px;
+}
+
+@media (max-width: 760px) {
+    .tp-home-blocks .home-process__steps p,
+    .tp-home-blocks .home-process__note,
+    .tp-home-blocks .home-about__grid p,
+    .tp-home-blocks .home-about__facts,
+    .tp-home-blocks .home-faq details p,
+    .tp-home-blocks .home-faq summary,
+    .tp-home-blocks .home-cta__row p:last-child {
+        font-size: 20px;
+    }
+}
