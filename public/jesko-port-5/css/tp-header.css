@@ -173,6 +173,8 @@ header.tp-header .h3-nav__link {
     line-height: 1.2;
     white-space: nowrap;
     font-family: Inter, sans-serif;
+    /* Hidden until initTpFirstScreenIntro syncs with hero side texts (desktop). */
+    opacity: 0;
 }
 
 header.tp-header.is-solid .h3-nav__link {
